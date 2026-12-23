@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   Bell,
+  House,
+  Inbox,
+  UserRound,
   Clapperboard,
   Plus,
   Search,
@@ -62,6 +65,8 @@ export default function AppShell() {
   const isFeed =
     location.pathname === '/foryou' ||
     location.pathname === '/following' ||
+    location.pathname === '/suggested' ||
+    location.pathname === '/new' ||
     location.pathname.startsWith('/v/');
 
   const items: NavItem[] = [
@@ -213,39 +218,34 @@ export default function AppShell() {
         </main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/5 bg-ink-900/95 backdrop-blur-xl lg:hidden">
-        <div className="grid h-[60px] grid-cols-5">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.06] bg-black pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <div className="grid h-16 grid-cols-5" dir="rtl">
           <NavLink to="/foryou" end className={tabClass}>
-            <Sparkles className="size-5" />
-            <span className="text-[10px] font-medium">{t('nav.forYou')}</span>
+            <House className="size-[21px]" />
+            <span className="text-[10px] font-medium">الصفحة الرئيسية</span>
           </NavLink>
           <NavLink to="/following" end className={tabClass}>
-            <Users className="size-5" />
-            <span className="text-[10px] font-medium">{t('nav.following')}</span>
+            <Users className="size-[21px]" />
+            <span className="text-[10px] font-medium">الأصدقاء</span>
           </NavLink>
-          <NavLink to="/upload" className="flex flex-col items-center justify-center gap-0.5">
-            <span className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-pink via-brand-violet to-brand-amber shadow-lg shadow-brand-pink/30">
-              <Plus className="size-5 text-white" />
+          <NavLink to="/upload" aria-label="إنشاء فيديو" className="flex flex-col items-center justify-center">
+            <span className="flex h-[29px] w-[43px] items-center justify-center rounded-[9px] border-x-[4px] border-x-[#25f4ee] bg-white shadow-[3px_0_0_#fe2c55]">
+              <Plus className="size-5 text-black" strokeWidth={3} />
             </span>
           </NavLink>
           <NavLink to="/notifications" className={`${tabClass} relative`}>
-            <Bell className="size-5" />
-            <span className="text-[10px] font-medium">{t('nav.notifications')}</span>
-            {unread > 0 && (
-              <span className="absolute end-3 top-1 size-2 rounded-full bg-brand-pink" />
-            )}
+            <Inbox className="size-[21px]" />
+            <span className="text-[10px] font-medium">صندوق الوارد</span>
+            {unread > 0 && <span className="absolute end-5 top-1 size-2 rounded-full bg-[#fe2c55]" />}
           </NavLink>
-          <NavLink
-            to={user && profile ? `/profile/${profile.username}` : '/login'}
-            className={tabClass}
-          >
-            <Avatar src={profile?.avatar_url} name={profile?.display_name} size={22} className="ring-0" />
-            <span className="text-[10px] font-medium">{t('nav.profile')}</span>
+          <NavLink to={user && profile ? `/profile/${profile.username}` : '/login'} className={tabClass}>
+            {user && profile ? <Avatar src={profile.avatar_url} name={profile.display_name} size={22} className="ring-0" /> : <UserRound className="size-[21px]" />}
+            <span className="text-[10px] font-medium">الملف الشخصي</span>
           </NavLink>
         </div>
       </nav>
 
-      <div className="h-[60px] lg:hidden" />
+      <div className="h-[calc(64px+env(safe-area-inset-bottom))] lg:hidden" />
     </div>
   );
 }
