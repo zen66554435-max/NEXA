@@ -24,3 +24,6 @@ Never place service-role keys, database passwords, signing secrets or private AP
 
 ## Web preview deployment
 Cloudflare Pages project: nexa-social. The connected production branch is develop; every push is configured to trigger a deployment.
+
+
+Cloudflare Pages is configured to build the Expo web export from the develop branch into dist. The web directory is a standalone visual reference and is not the production application bundle.
