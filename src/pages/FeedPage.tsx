@@ -35,7 +35,7 @@ export default function FeedPage({ mode }: Props) {
   const [suggested, setSuggested] = useState<CreatorSuggestion[]>([]);
   const [emblaRef, emblaApi] = useEmblaCarousel({
     axis: 'x',
-    direction: 'rtl',
+    direction: dir,
     align: 'start',
     containScroll: false,
     duration: reduceMotion ? 0 : 24,
