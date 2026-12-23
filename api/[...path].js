@@ -8,6 +8,7 @@ import like from '../server/routes/like.js';
 import messages from '../server/routes/messages.js';
 import live from '../server/routes/live.js';
 import muxUpload from '../server/routes/mux-upload.js';
+import ageCheck from '../server/routes/age-check.js';
 import moderation from '../server/routes/moderation.js';
 import notifications from '../server/routes/notifications.js';
 import profiles from '../server/routes/profiles.js';
@@ -33,6 +34,7 @@ const routes = {
   'messages': messages,
   'live': live,
   'mux-upload': muxUpload,
+  'age-check': ageCheck,
   'moderation': moderation,
   'notifications': notifications,
   'profiles': profiles,
