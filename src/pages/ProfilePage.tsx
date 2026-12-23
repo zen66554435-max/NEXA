@@ -1,16 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   Ban,
   CalendarDays,
-  Heart,
   Link as LinkIcon,
-  Loader2,
   MoreVertical,
   Settings,
   Share2,
   ShieldAlert,
-  UserCheck,
   Users,
   Clapperboard,
 } from 'lucide-react';
@@ -39,53 +36,56 @@ type Tab = 'videos' | 'liked' | 'saved';
 export default function ProfilePage() {
   const { username } = useParams<{ username: string }>();
   const { t } = useI18n();
-  const timeAgo = useTimeAgoSafe();
-  const { user, refresh } = useAuth();
+  const { user } = useAuth();
   const { push } = useToast();
   const [data, setData] = useState<ProfileData | null>(null);
   const [tab, setTab] = useState<Tab>('videos');
   const [videos, setVideos] = useState<FeedVideo[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [videosLoading, setVideosLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [loadedUsername, setLoadedUsername] = useState<string | null>(null);
+  const [profileLoadError, setProfileLoadError] = useState<{ username: string; message: string } | null>(null);
+  const loading = loadedUsername !== username;
+  const error = profileLoadError?.username === username ? profileLoadError.message : null;
+  const [loadedVideosKey, setLoadedVideosKey] = useState('');
+  const videosKey = data ? data.profile.id + ':' + tab : '';
+  const videosLoading = !!videosKey && loadedVideosKey !== videosKey;
   const [following, setFollowing] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [reporting, setReporting] = useState(false);
 
   useEffect(() => {
     if (!username) return;
-    setLoading(true);
-    setError(null);
+    let active = true;
     api<ProfileData>(`/profiles?username=${encodeURIComponent(username)}`)
-      .then((d) => {
-        setData(d);
-        setFollowing(d.is_following);
+      .then((result) => {
+        if (!active) return;
+        setData(result);
+        setFollowing(result.is_following);
         setTab('videos');
       })
-      .catch((err) => setError(err?.message || t('errors.notFound')))
-      .finally(() => setLoading(false));
+      .catch((err: unknown) => {
+        if (active) setProfileLoadError({
+          username,
+          message: err instanceof Error ? err.message : t('errors.notFound'),
+        });
+      })
+      .finally(() => {
+        if (active) setLoadedUsername(username);
+      });
+    return () => { active = false; };
   }, [username, t]);
 
-  const loadVideos = useCallback(async () => {
-    if (!data) return;
-    setVideosLoading(true);
-    try {
-      const path =
-        tab === 'videos'
-          ? `/videos?owner=${data.profile.id}&limit=30`
-          : `/videos?${tab}=1`;
-      const res = await api<{ items: FeedVideo[] }>(path);
-      setVideos(res.items || []);
-    } catch {
-      setVideos([]);
-    } finally {
-      setVideosLoading(false);
-    }
-  }, [data, tab]);
-
   useEffect(() => {
-    loadVideos();
-  }, [loadVideos]);
+    if (!data) return;
+    let active = true;
+    const path = tab === 'videos'
+      ? `/videos?owner=${data.profile.id}&limit=30`
+      : `/videos?${tab}=1`;
+    api<{ items: FeedVideo[] }>(path)
+      .then((result) => { if (active) setVideos(result.items || []); })
+      .catch(() => { if (active) setVideos([]); })
+      .finally(() => { if (active) setLoadedVideosKey(videosKey); });
+    return () => { active = false; };
+  }, [data?.profile.id, tab]);
 
   const toggleFollow = async () => {
     if (!data) return;
@@ -100,8 +100,8 @@ export default function ProfilePage() {
       });
       setFollowing(res.following);
       setData((d) => (d ? { ...d, is_following: res.following } : d));
-    } catch (err: any) {
-      push(err?.message || t('common.error'), 'error');
+    } catch (err: unknown) {
+      push(err instanceof Error ? err.message : t('common.error'), 'error');
     }
   };
 
@@ -344,8 +344,4 @@ function Stat({ value, label }: { value: string; label: string }) {
       <p className="mt-1 text-[11px] text-zinc-500">{label}</p>
     </div>
   );
-}
-
-function useTimeAgoSafe() {
-  return (iso: string) => iso;
 }
