@@ -1,24 +1,22 @@
 # NEXA — منك تبدأ الحكاية
 
-NEXA is an independent premium social platform for Arabic-speaking communities in Syria and worldwide.
-
-## Product surfaces
-- iOS and Android mobile app (Expo / React Native)
-- Web-based administration console (planned)
-- Short-form video, photo and text posts, messaging, live rooms, discovery and creator tools
+Premium social experience for Syria and Syrians worldwide.
 
 ## Current foundation
-This repository is being bootstrapped as a production-oriented monorepo. The first milestone focuses on the mobile app shell, design system, typed navigation, and secure backend integration boundaries.
+- Expo / React Native application shell for Android, iOS and web preview.
+- Arabic-first RTL interface and premium dark design system.
+- Home feed presentation, stories, regional discovery, create, inbox and profile screens.
+- Initial Supabase schema for profiles, posts and follows with row-level security.
+- Public client environment template only; no privileged credentials.
 
-## Development
-Requirements: Node.js 20+, npm.
+## Run locally
+Requirements: Node.js 20+.
+1. Install dependencies with npm install.
+2. Copy .env.example to .env.
+3. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY from your Supabase project.
+4. Run npx expo start.
 
-```bash
-npm install
-npx expo start
-```
+## Not yet production-enabled
+Authentication UI and provider setup, real media upload/transcoding, persistent feed, realtime messaging, live streaming, recommendation ranking, payments/gifts, moderation console, push notifications, and production infrastructure remain future milestones. Feed and inbox sample content is explicitly demo content.
 
-Copy `.env.example` to `.env` and configure the public Supabase URL and anon key before enabling backend features. Never place service-role keys or other server secrets in the client app.
-
-## Status
-Early foundation. Live streaming, payments, recommendations, moderation workflows, and production deployment are not yet implemented. Do not treat demo UI as a functioning backend.
+Never place service-role keys, database passwords, signing secrets or private API tokens in the mobile app or repository. Apply database migrations only after reviewing them in your Supabase project.

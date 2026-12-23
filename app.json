@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "NEXA",
+    "slug": "nexa",
+    "scheme": "nexa",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nexa.social"
+    },
+    "android": {
+      "package": "com.nexa.social",
+      "adaptiveIcon": {
+        "backgroundColor": "#07111D"
+      }
+    },
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
