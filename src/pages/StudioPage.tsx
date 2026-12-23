@@ -24,29 +24,31 @@ export default function StudioPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const fetchVideos = useCallback(async () => {
     const data = await api<{ items: FeedVideo[] }>('/videos?mine=1');
-    setVideos(data.items);
     return data.items;
   }, []);
 
   useEffect(() => {
-    load()
-      .catch((err) => setError(err instanceof Error ? err.message : t('common.error')))
-      .finally(() => setLoading(false));
-  }, [load, t]);
+    let active = true;
+    fetchVideos()
+      .then((items) => { if (active) setVideos(items); })
+      .catch((err: unknown) => { if (active) setError(err instanceof Error ? err.message : t('common.error')); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [fetchVideos, t]);
 
   const hasProcessing = videos.some((v) => v.status === 'processing');
 
   useEffect(() => {
     if (!hasProcessing) return;
-    const interval = window.setInterval(() => load().catch(() => undefined), 2500);
+    const interval = window.setInterval(() => fetchVideos().then(setVideos).catch(() => undefined), 2500);
     const stop = window.setTimeout(() => window.clearInterval(interval), 30000);
     return () => {
       window.clearInterval(interval);
       window.clearTimeout(stop);
     };
-  }, [hasProcessing, load]);
+  }, [hasProcessing, fetchVideos]);
 
   const remove = async (video: FeedVideo) => {
     if (!window.confirm(t('feed.deleteVideoConfirm'))) return;
