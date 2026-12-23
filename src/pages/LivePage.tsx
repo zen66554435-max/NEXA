@@ -28,6 +28,7 @@ export default function LivePage() {
   const { dir, lang } = useI18n();
   const navigate = useNavigate();
   const ar = lang === 'ar';
+  const userId = user?.id;
   const [title, setTitle] = useState('');
   const [rooms, setRooms] = useState<LiveRoom[]>([]);
   const [credentials, setCredentials] = useState<LiveCredentials | null>(null);
@@ -43,14 +44,14 @@ export default function LivePage() {
   }, [id]);
 
   useEffect(() => {
-    if (!id || !user) return;
+    if (!id || !userId) return;
     let active = true;
     api<LiveCredentials>('/live', { method: 'POST', body: { action: 'token', roomId: id } })
       .then((result) => { if (active) setCredentials(result); })
       .catch((err: unknown) => { if (active) setError(err instanceof Error ? err.message : (ar ? 'تعذر دخول البث.' : 'Could not join this live room.')); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [id, user?.id, ar]);
+  }, [id, userId, ar]);
 
   const startLive = async (event: FormEvent) => {
     event.preventDefault();
