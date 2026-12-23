@@ -20,3 +20,7 @@ Requirements: Node.js 20+.
 Authentication UI and provider setup, real media upload/transcoding, persistent feed, realtime messaging, live streaming, recommendation ranking, payments/gifts, moderation console, push notifications, and production infrastructure remain future milestones. Feed and inbox sample content is explicitly demo content.
 
 Never place service-role keys, database passwords, signing secrets or private API tokens in the mobile app or repository. Apply database migrations only after reviewing them in your Supabase project.
+
+
+## Web preview deployment
+Cloudflare Pages project: nexa-social. The connected production branch is develop; every push is configured to trigger a deployment.
