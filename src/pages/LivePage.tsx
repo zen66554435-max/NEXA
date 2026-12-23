@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { LiveKitRoom, VideoConference, useChat, useParticipants } from '@livekit/components-react';
 import '@livekit/components-styles';
-import { ArrowLeft, Heart, Loader2, Radio, ShieldCheck, Users, X } from 'lucide-react';
+import { ArrowLeft, Heart, Loader2, Radio, ShieldCheck, Users } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useI18n } from '../lib/i18n';
@@ -25,7 +25,7 @@ type LiveCredentials = {
 export default function LivePage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
-  const { t, dir, lang } = useI18n();
+  const { dir, lang } = useI18n();
   const navigate = useNavigate();
   const ar = lang === 'ar';
   const [title, setTitle] = useState('');
@@ -52,7 +52,7 @@ export default function LivePage() {
     return () => { active = false; };
   }, [id, user?.id, ar]);
 
-  const startLive = async (event: React.FormEvent) => {
+  const startLive = async (event: FormEvent) => {
     event.preventDefault();
     if (!title.trim() || busy) return;
     setBusy(true);
