@@ -12,6 +12,7 @@ import ProfilePage from './pages/ProfilePage';
 import SettingsPage from './pages/SettingsPage';
 import NotificationsPage from './pages/NotificationsPage';
 import MessagesPage from './pages/MessagesPage';
+import LivePage from './pages/LivePage';
 import SearchPage from './pages/SearchPage';
 import ModerationPage from './pages/ModerationPage';
 import VideoDetailPage from './pages/VideoDetailPage';
@@ -85,6 +86,22 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <MessagesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/live"
+            element={
+              <ProtectedRoute>
+                <LivePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/live/:id"
+            element={
+              <ProtectedRoute>
+                <LivePage />
               </ProtectedRoute>
             }
           />
