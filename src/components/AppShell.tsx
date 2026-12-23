@@ -17,6 +17,7 @@ import {
 import { useI18n } from '../lib/i18n';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../lib/api';
+import supabase from '../lib/supabase';
 import Logo from './Logo';
 import Avatar from './Avatar';
 import LanguageSwitch from './LanguageSwitch';
@@ -28,12 +29,12 @@ type NavItem = {
   end?: boolean;
 };
 
-function useUnreadCount(enabled: boolean) {
+function useUnreadCount(enabled: boolean, userId?: string) {
   const [count, setCount] = useState(0);
   const location = useLocation();
 
   useEffect(() => {
-    if (!enabled) {
+    if (!enabled || !userId) {
       setCount(0);
       return;
     }
@@ -47,12 +48,22 @@ function useUnreadCount(enabled: boolean) {
       }
     };
     load();
-    const id = window.setInterval(load, 30000);
+    const channel = supabase
+      .channel('nexa-notifications-' + userId)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'notifications',
+        filter: 'user_id=eq.' + userId,
+      }, load)
+      .subscribe();
+    const id = window.setInterval(load, 120000);
     return () => {
       active = false;
       window.clearInterval(id);
+      void supabase.removeChannel(channel);
     };
-  }, [enabled, location.pathname]);
+  }, [enabled, userId, location.pathname]);
 
   return count;
 }
@@ -61,7 +72,7 @@ export default function AppShell() {
   const { t } = useI18n();
   const { user, profile, signOut } = useAuth();
   const location = useLocation();
-  const unread = useUnreadCount(!!user);
+  const unread = useUnreadCount(!!user, user?.id);
   const isModerator = profile?.role === 'moderator' || profile?.role === 'admin';
   const isFeed =
     location.pathname === '/foryou' ||
