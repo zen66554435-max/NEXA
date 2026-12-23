@@ -61,9 +61,12 @@ export default function MessagesPage() {
 
   useEffect(() => {
     let alive = true;
-    loadConversations()
-      .then((items) => {
-        if (alive && !activeId && items.length) setActiveId(items[0].id);
+    api<{ conversations: Conversation[] }>('/messages')
+      .then((result) => {
+        if (!alive) return;
+        const items = result.conversations || [];
+        setConversations(items);
+        if (!activeId && items.length) setActiveId(items[0].id);
       })
       .catch(() => alive && setError(ar ? 'تعذر تحميل المحادثات.' : 'Could not load conversations.'))
       .finally(() => alive && setLoading(false));
@@ -72,7 +75,12 @@ export default function MessagesPage() {
 
   useEffect(() => {
     if (!activeId) return;
-    loadMessages().catch(() => setError(ar ? 'تعذر تحميل الرسائل.' : 'Could not load messages.'));
+    api<{ messages: Message[] }>(`/messages?conversationId=${encodeURIComponent(activeId)}`)
+      .then((result) => {
+        setMessages(result.messages || []);
+        setLoadedConversationId(activeId);
+      })
+      .catch(() => setError(ar ? 'تعذر تحميل الرسائل.' : 'Could not load messages.'));
     const channel = supabase
       .channel(`nexa-messages-${activeId}`)
       .on('postgres_changes', {
