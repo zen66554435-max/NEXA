@@ -47,7 +47,7 @@ export default http(async (req, res, ctx) => {
       .maybeSingle();
     if (dupe) throw httpError(409, 'already_reported', 'You already reported this.');
 
-    const { data, error } = await ctx.supa
+    const { data, error } = await ctx.service
       .from('reports')
       .insert({
         reporter_id: ctx.user.id,
