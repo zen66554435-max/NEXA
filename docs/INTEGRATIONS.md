@@ -11,7 +11,6 @@ Set these in Vercel for Preview and Production as appropriate:
 | `VITE_SUPABASE_URL` | Browser | Supabase Project Settings → API → Project URL |
 | `VITE_SUPABASE_ANON_KEY` | Browser | Supabase API Keys → publishable key (legacy anon key is accepted) |
 | `SUPABASE_URL` | Server | Same project URL |
-| `SUPABASE_ANON_KEY` | Server | Same publishable/anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only | Supabase API Keys → secret/service_role key |
 
 Never prefix a secret/service-role key with `VITE_`, never place it in browser code, and never commit actual values.
