@@ -118,7 +118,7 @@ export default http(async (req, res, ctx) => {
       parent = p;
     }
 
-    const { data: created, error } = await ctx.supa
+    const { data: created, error } = await ctx.service
       .from('comments')
       .insert({
         video_id: videoId,
