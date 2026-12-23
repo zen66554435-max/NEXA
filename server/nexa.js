@@ -66,7 +66,7 @@ export function http(handler) {
 
       const routeName = String(req.url || '')
         .split('?')[0]
-        .replace(/^\\/api\\/?/, '')
+        .replace(/^\/api\/?/, '')
         .split('/')[0];
       const ageGateExemptRoutes = new Set(['auth', 'profiles', 'age-check']);
       if (user && (!profile || !profile.age_verified_at) && !ageGateExemptRoutes.has(routeName)) {
