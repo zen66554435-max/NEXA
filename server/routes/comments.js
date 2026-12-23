@@ -8,6 +8,7 @@ import {
   bump,
   notify,
   removeComment,
+  requireVideoAccess,
 } from '../server/nexa.js';
 
 async function hydrateComments(service, rows, userId, withReplies = true) {
@@ -59,6 +60,7 @@ export default http(async (req, res, ctx) => {
   if (req.method === 'GET') {
     const { videoId, parentId, offset = '0', limit = '20' } = req.query;
     if (!videoId) throw httpError(400, 'video_required', 'Video id is required.');
+    await requireVideoAccess(ctx.service, videoId, ctx.user);
     const off = Math.max(0, parseInt(offset, 10) || 0);
     const lim = Math.min(50, Math.max(1, parseInt(limit, 10) || 20));
 
@@ -104,12 +106,7 @@ export default http(async (req, res, ctx) => {
       throw httpError(422, 'comment_rejected', 'Your comment was rejected by the safety filter.');
     }
 
-    const { data: video } = await ctx.service
-      .from('videos')
-      .select('id, owner_id, status')
-      .eq('id', videoId)
-      .maybeSingle();
-    if (!video || video.status !== 'ready') throw httpError(404, 'video_not_found', 'Video not found.');
+    const video = await requireVideoAccess(ctx.service, videoId, ctx.user);
 
     let parent = null;
     if (parentId) {
