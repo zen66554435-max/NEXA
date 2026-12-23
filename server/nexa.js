@@ -64,10 +64,11 @@ export function http(handler) {
         return res.status(403).json({ error: 'account_banned', message: 'This account has been suspended by moderation.' });
       }
 
-      const routeName = String(req.url || '')
-        .split('?')[0]
-        .replace(/^\/api\/?/, '')
-        .split('/')[0];
+      const routeName = Array.isArray(req.query?.path)
+        ? String(req.query.path[0] || '')
+        : typeof req.query?.path === 'string'
+          ? req.query.path.split('/')[0]
+          : String(req.url || '').split('?')[0].replace(/^\/api\/?/, '').split('/')[0];
       const ageGateExempt = routeName === 'auth' || routeName === 'age-check' || (routeName === 'profiles' && req.method === 'POST');
       if (user && (!profile || !profile.age_verified_at) && !ageGateExempt) {
         return res.status(403).json({
