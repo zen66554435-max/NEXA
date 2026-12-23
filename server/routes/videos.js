@@ -121,18 +121,7 @@ export default http(async (req, res, ctx) => {
     const lim = Math.min(30, Math.max(1, parseInt(limit, 10) || 12));
 
     if (id) {
-      const { data: v } = await ctx.service.from('videos').select('*').eq('id', id).maybeSingle();
-      if (!v || v.status === 'removed') throw httpError(404, 'video_not_found', 'This video is no longer available.');
-      const isOwner = ctx.user?.id === v.owner_id;
-      if (v.visibility === 'private' && !isOwner) {
-        throw httpError(403, 'video_private', 'This video is private.');
-      }
-      if (v.visibility === 'followers' && !isOwner) {
-        const { data: f } = ctx.user
-          ? await ctx.service.from('follows').select('id').eq('follower_id', ctx.user.id).eq('followee_id', v.owner_id).maybeSingle()
-          : { data: null };
-        if (!f) throw httpError(403, 'followers_only', 'Follow this creator to watch.');
-      }
+      const v = await requireVideoAccess(ctx.service, id, ctx.user);
       const [dto] = await hydrateVideos([v], ctx.user?.id);
       return res.status(200).json({ video: dto });
     }
