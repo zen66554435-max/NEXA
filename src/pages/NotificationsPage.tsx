@@ -66,10 +66,16 @@ export default function NotificationsPage() {
             {unread > 0 ? `${unread} ${t('common.unread')}` : t('notifications.all')}
           </p>
         </div>
-        <button type="button" onClick={markAll} className="btn btn-ghost px-3 py-1.5 text-xs" disabled={unread === 0}>
-          <CheckCheck className="size-4" />
-          {t('common.markAllRead')}
-        </button>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => navigate('/messages')} className="btn btn-ghost px-3 py-1.5 text-xs">
+            <MessageCircle className="size-4" />
+            {t('nav.messages')}
+          </button>
+          <button type="button" onClick={markAll} className="btn btn-ghost px-3 py-1.5 text-xs" disabled={unread === 0}>
+            <CheckCheck className="size-4" />
+            {t('common.markAllRead')}
+          </button>
+        </div>
       </div>
 
       {loading ? (
