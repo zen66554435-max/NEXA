@@ -64,6 +64,18 @@ export function http(handler) {
         return res.status(403).json({ error: 'account_banned', message: 'This account has been suspended by moderation.' });
       }
 
+      const routeName = String(req.url || '')
+        .split('?')[0]
+        .replace(/^\\/api\\/?/, '')
+        .split('/')[0];
+      const ageGateExemptRoutes = new Set(['auth', 'profiles', 'age-check']);
+      if (user && (!profile || !profile.age_verified_at) && !ageGateExemptRoutes.has(routeName)) {
+        return res.status(403).json({
+          error: 'age_verification_required',
+          message: 'Complete the minimum age check to use NEXA.',
+        });
+      }
+
       const supa = user
         ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
             global: { headers: { Authorization: `Bearer ${token}` } },
