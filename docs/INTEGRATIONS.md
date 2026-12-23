@@ -1,10 +1,8 @@
 # NEXA integrations and deployment setup
 
-## Existing services
+## Supabase
 
-NEXA already uses Supabase for Auth, Postgres, Storage, and its API. Keep the current Supabase project; do not create a replacement project.
-
-### Environment variables
+NEXA uses the existing Supabase project for Auth, Postgres, and Storage. Keep this project; do not create a replacement.
 
 Set these in Vercel for Preview and Production as appropriate:
 
@@ -20,55 +18,81 @@ Never prefix a secret/service-role key with `VITE_`, never place it in browser c
 
 ## Video provider decision
 
-Reviewed the official public pricing pages on 2026-12-23.
+Official public pricing snapshot reviewed on 2026-12-23. Re-check provider calculators before launch; costs depend on resolution, retention, actual delivered segments, buffering, and traffic.
 
-| Provider | Storage | Delivery | Other details |
+| Provider | Storage | Delivery | Notes |
 |---|---:|---:|---|
-| Cloudflare Stream | $5 per 1,000 stored video minutes/month | $1 per 1,000 delivered minutes | Ingress and encoding included; no separate bandwidth/egress charge. |
-| Mux Basic (up to 720p) | Starts at $0.0024 per stored minute/month | First 100,000 delivery minutes/month free, then starts at $0.0008/min | Free tier includes up to 10 stored videos; pay-as-you-go has a $20 monthly usage credit. |
+| Cloudflare Stream | $5 per 1,000 stored video minutes/month | $1 per 1,000 delivered minutes | Ingress and encoding included; bandwidth included with no separate egress fee. On-demand and live delivery share the minute-based model. |
+| Mux Basic (up to 720p) | Starts at $0.0024 per stored minute/month | First 100,000 delivery minutes/month free, then starts at $0.0008/min | Basic input/encoding starts free; signed URLs and security features are included. Free plan lists up to 10 stored videos. |
 
-**Recommended initial provider: Mux Basic.** For a new community with uncertain traffic, the free 10-video allowance and 100,000 monthly delivery minutes make it a lower-risk pilot. At published entry rates, Mux storage and delivery are also lower than Cloudflare Stream's listed per-minute rates. Cloudflare Stream remains a good alternative when one simple bill and the existing Cloudflare ecosystem are more important than the free pilot allowance.
+**Current implementation decision: Mux first.** The signed playback and webhook pipeline is already wired into NEXA, and signed playback is required for followers-only/private videos. Cloudflare Stream remains a possible later migration; adding Cloudflare credentials alone does not activate it.
 
-The current upload path remains Supabase Storage until the Mux account, webhook signing secret, and playback policy are configured and tested. Do not migrate or delete existing media as part of a provider switch.
+Official pricing:
+- Mux: https://www.mux.com/pricing
+- Mux detailed pricing: https://www.mux.com/docs/pricing/overview
+- Cloudflare Stream: https://developers.cloudflare.com/stream/pricing/
 
 ### Mux setup
 
 1. Create a Mux account at https://dashboard.mux.com/.
-2. Create an API token with the minimum permissions needed for direct uploads, assets, and webhooks.
-3. Add server-only Vercel variables:
+2. Create an API access token with video upload and asset read/write permissions.
+3. Create a signing key in Mux. This is required because NEXA uses signed playback.
+4. Configure the webhook endpoint as `https://<your-domain>/api/mux-webhook`.
+5. Subscribe the webhook to:
+   - `video.upload.asset_created`
+   - `video.asset.ready`
+   - `video.asset.errored`
+   - `video.upload.errored`
+6. Copy the webhook signing secret.
+7. Add these server-only Vercel environment variables:
    - `MUX_TOKEN_ID`
    - `MUX_TOKEN_SECRET`
    - `MUX_WEBHOOK_SECRET`
-4. Configure the Mux webhook to point to `https://nexa-geneaj.vercel.app/api/mux-webhook` and subscribe to `video.upload.asset_created`, `video.asset.ready`, `video.asset.errored`, and `video.upload.errored`.
-5. Set `NEXA_PUBLIC_URL` and (if using a preview origin) `NEXA_ALLOWED_ORIGINS` to the exact site origins that may request direct uploads.
-6. Test upload, processing, signed playback, poster access, and webhook signature verification on a Preview deployment before switching any production upload traffic.
+   - `MUX_SIGNING_KEY_ID`
+   - `MUX_SIGNING_PRIVATE_KEY`
+   - `NEXA_PUBLIC_URL` (exact canonical production origin)
+   - `NEXA_ALLOWED_ORIGINS` (comma-separated exact origins you authorize for direct uploads)
+8. Add the variables to Preview first, test the complete upload/webhook/playback flow, then add them to Production and redeploy.
+
+Keep the private signing key server-only. Preserve PEM newlines (or use literal `\\n` sequences; the server normalizes them).
+
+When Mux is not configured, public videos can use the existing Supabase Storage fallback. Followers-only and private videos are intentionally rejected by the public-storage upload route; do not route restricted media into the public `media` bucket.
+
+### Upload verification
+
+- Upload a public test video and confirm its status changes from `processing` to `ready` after the signed webhook is verified.
+- Confirm the API returns a signed Mux playback URL.
+- Confirm playback works for a permitted user and that a non-follower cannot retrieve followers-only video data or comments.
+- Confirm private video data/comments are available only to the owner.
+- Confirm an invalid webhook signature is rejected.
 
 ## LiveKit setup
 
-1. Create a LiveKit Cloud project at https://cloud.livekit.io/.
-2. Copy the server URL, API key, and API secret from the project's credentials page.
-3. Add the following as server-only Vercel environment variables:
-   - `LIVEKIT_URL`
+1. Create a LiveKit Cloud project at https://cloud.livekit.io/ (or use a compatible LiveKit server).
+2. Copy the server URL, API key, and API secret from the credentials page.
+3. Add these as server-only Vercel variables:
+   - `LIVEKIT_URL` (normally `wss://...`)
    - `LIVEKIT_API_KEY`
    - `LIVEKIT_API_SECRET`
-4. Never send `LIVEKIT_API_SECRET` to the browser. The server must mint short-lived participant tokens with explicit room grants.
-5. Configure allowed origins and test host, viewer, guest, mute, remove, and room-close flows on Preview.
+4. Never expose `LIVEKIT_API_SECRET` in browser code or a `VITE_*` variable.
+5. Add the variables to Preview first and test host, viewer, invited guest, mute, remove, and room-close flows with real accounts and devices.
+6. Add the variables to Production only after Preview testing succeeds.
 
-The LiveKit Build plan includes 5,000 WebRTC participant minutes/month, up to 100 concurrent participants, and 50 GB downstream transfer. Build allowances are hard caps; when a quota is exhausted, new requests can fail until the monthly reset. Paid plans have larger included allowances and usage-based billing; verify the current pricing page before opening public broadcasts.
+NEXA mints short-lived participant tokens server-side. Viewer tokens are subscribe-only; hosts and the invited guest receive publish permission.
 
 ## Supabase security follow-up
 
-- All 12 existing public tables currently have RLS enabled.
-- A migration now restricts direct authenticated updates to `videos.caption/hashtags/visibility/lang` and `comments.body`.
-- The existing `media` bucket is public. Do not change it to private until all public media, profile images, and private-video delivery paths have been migrated to a tested signed-URL strategy.
-- Enable leaked-password protection in Supabase Auth → Security and Protection after reviewing the current Auth configuration.
+- Existing public tables have RLS enabled; RLS being enabled does not by itself prove every policy is correct.
+- A migration restricts direct authenticated updates to `videos.caption/hashtags/visibility/lang` and `comments.body`.
+- The existing `media` bucket is public. Do not change it to private until profile images, posters, and all existing media delivery paths have been migrated to a tested signed-URL strategy.
+- The Supabase Security Advisor still reports leaked-password protection disabled. Enable it in Supabase Auth → Security and Protection.
 
 ## Preview and release process
 
-1. Push feature work to `audit/nexa-platform-overhaul-20261223`.
-2. Verify the Vercel Preview deployment, build logs, and API behavior.
-3. Run lint, type-check, and browser tests before merge.
+1. Keep feature work on `audit/nexa-platform-overhaul-20261223`.
+2. Verify a fresh Vercel Preview deployment and inspect build logs.
+3. Run lint, tests, TypeScript checks, and browser/device tests.
 4. Merge only the reviewed branch to `main`.
-5. Verify the new Production deployment and key user journeys after release.
+5. Verify the Production deployment and core user journeys after release.
 
 Do not promote this branch directly to Production until the complete test gate passes.
