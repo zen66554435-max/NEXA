@@ -8,6 +8,7 @@ const en = {
   'nav.upload': 'Upload',
   'nav.studio': 'Studio',
   'nav.notifications': 'Notifications',
+  'nav.messages': 'Messages',
   'nav.profile': 'Profile',
   'nav.search': 'Explore',
   'nav.moderation': 'Moderation',
@@ -126,6 +127,7 @@ const en = {
   'auth.googleNote': 'Google sign-in opens a secure popup.',
 
   'feed.title': 'For You',
+  'feed.community': 'Community',
   'feed.suggested': 'Suggested',
   'feed.new': 'New',
   'feed.following': 'Following',
@@ -391,6 +393,7 @@ const ar: Record<keyof typeof en, string> = {
   'nav.upload': 'رفع',
   'nav.studio': 'الاستوديو',
   'nav.notifications': 'الإشعارات',
+  'nav.messages': 'الرسائل',
   'nav.profile': 'الملف الشخصي',
   'nav.search': 'استكشف',
   'nav.moderation': 'الإشراف',
@@ -509,6 +512,7 @@ const ar: Record<keyof typeof en, string> = {
   'auth.googleNote': 'يفتح تسجيل الدخول عبر Google نافذة آمنة.',
 
   'feed.title': 'لك',
+  'feed.community': 'المجتمع',
   'feed.suggested': 'مقترحة',
   'feed.new': 'جديدة',
   'feed.following': 'المتابَعون',
