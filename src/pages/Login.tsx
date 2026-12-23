@@ -37,7 +37,7 @@ export default function Login() {
     setError(null);
     setNotice(null);
     const normalizedEmail = email.trim().toLowerCase();
-    if (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(normalizedEmail)) return setError(t('auth.errEmail'));
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(normalizedEmail)) return setError(t('auth.errEmail'));
     if (password.length < 8) return setError(t('auth.errPassword'));
     if (mode === 'signup' && password !== confirm) return setError(t('auth.errMismatch'));
 
