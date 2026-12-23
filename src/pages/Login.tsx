@@ -202,6 +202,10 @@ export default function Login() {
           </button>
         </div>
       </div>
+      <div className="mt-5 flex justify-center gap-5 text-[11px] text-zinc-500">
+        <Link to="/terms" className="hover:text-white">{t('legal.terms')}</Link>
+        <Link to="/privacy" className="hover:text-white">{t('legal.privacy')}</Link>
+      </div>
     </div>
   );
 }
