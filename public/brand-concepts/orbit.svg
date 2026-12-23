@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img" aria-labelledby="title desc">
+<title id="title">NEXA — Orbit</title><desc id="desc">A connected orbital mark with NEXA wordmark.</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F0257C"/><stop offset=".52" stop-color="#8B3FE8"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient></defs>
+<g transform="translate(28 24)"><circle cx="86" cy="86" r="65" fill="none" stroke="url(#g)" stroke-width="8" stroke-dasharray="280 130" transform="rotate(-42 86 86)"/><path d="M43 133V39l87 94V39" fill="none" stroke="#F7F4FA" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="151" cy="36" r="9" fill="#FF8A3D"/></g>
+<text x="220" y="143" fill="#F7F4FA" font-family="Sora,Arial,sans-serif" font-size="88" font-weight="800" letter-spacing="8">NEXA</text>
+</svg>
