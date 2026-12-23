@@ -1,0 +1,39 @@
+name: Inspect NEXA archive
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/inspect-nexa-archive.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect archive safely
+        run: |
+          python - <<'PY'
+          import zipfile, pathlib
+          zpath = pathlib.Path("nexa.zip")
+          if not zpath.exists():
+              raise SystemExit("nexa.zip not found")
+          with zipfile.ZipFile(zpath) as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"Corrupt archive member: {bad}")
+              names = z.namelist()
+              out = []
+              for info in z.infolist():
+                  p = pathlib.PurePosixPath(info.filename)
+                  if p.is_absolute() or ".." in p.parts:
+                      raise SystemExit(f"Unsafe archive path: {info.filename}")
+                  out.append(f"{info.file_size:>10}  {info.filename}")
+              pathlib.Path("archive-manifest.txt").write_text("\n".join(out), encoding="utf-8")
+              print(f"Archive OK. Entries: {len(names)}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexa-archive-manifest
+          path: archive-manifest.txt
