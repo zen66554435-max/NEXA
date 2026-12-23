@@ -29,25 +29,38 @@ export default function VideoDetailPage() {
   const navigate = useNavigate();
   const [video, setVideo] = useState<FeedVideo | null>(null);
   const [related, setRelated] = useState<FeedVideo[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [loadedId, setLoadedId] = useState<string | null>(null);
+  const [loadResult, setLoadResult] = useState<{ id: string; error: string | null } | null>(null);
+  const loading = loadedId !== id;
+  const error = loadResult?.id === id ? loadResult.error : null;
   const [muted, setMuted] = useState(true);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [authPrompt, setAuthPrompt] = useState(false);
 
   useEffect(() => {
     if (!id) return;
-    setLoading(true);
-    setError(null);
+    let active = true;
     api<{ video: FeedVideo }>(`/videos?id=${id}`)
-      .then((d) => {
-        setVideo(d.video);
-        api<{ items: FeedVideo[] }>('/feed?mode=foryou&limit=8')
-          .then((r) => setRelated(r.items.filter((v) => v.id !== id).slice(0, 6)))
-          .catch(() => undefined);
+      .then(async (result) => {
+        if (!active) return;
+        setVideo(result.video);
+        try {
+          const relatedResult = await api<{ items: FeedVideo[] }>('/feed?mode=foryou&limit=8');
+          if (active) setRelated(relatedResult.items.filter((item) => item.id !== id).slice(0, 6));
+        } catch {
+          /* Related videos are optional. */
+        }
       })
-      .catch((err: any) => setError(err?.message || t('errors.videoNotFound')))
-      .finally(() => setLoading(false));
+      .catch((err: unknown) => {
+        if (active) setLoadResult({ id, error: err instanceof Error ? err.message : t('errors.videoNotFound') });
+      })
+      .finally(() => {
+        if (active) {
+          setLoadedId(id);
+          setLoadResult((current) => current?.id === id ? current : { id, error: null });
+        }
+      });
+    return () => { active = false; };
   }, [id, t]);
 
   useEffect(() => {
