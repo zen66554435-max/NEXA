@@ -4,6 +4,7 @@ import {
   Bell,
   House,
   Inbox,
+  MessageCircle,
   UserRound,
   Clapperboard,
   Plus,
@@ -73,6 +74,7 @@ export default function AppShell() {
     { to: '/foryou', label: t('nav.forYou'), icon: Sparkles, end: true },
     { to: '/following', label: t('nav.following'), icon: Users, end: true },
     { to: '/search', label: t('nav.search'), icon: Search, end: true },
+    { to: '/messages', label: 'Messages', icon: MessageCircle, end: true },
     { to: '/studio', label: t('nav.studio'), icon: Clapperboard, end: true },
     ...(isModerator ? [{ to: '/moderation', label: t('nav.moderation'), icon: ShieldCheck, end: true }] : []),
     { to: '/settings', label: t('nav.settings'), icon: Settings, end: true },
@@ -233,7 +235,7 @@ export default function AppShell() {
               <Plus className="size-5 text-black" strokeWidth={3} />
             </span>
           </NavLink>
-          <NavLink to="/notifications" className={`${tabClass} relative`}>
+          <NavLink to="/messages" className={`${tabClass} relative`}>
             <Inbox className="size-[21px]" />
             <span className="text-[10px] font-medium">صندوق الوارد</span>
             {unread > 0 && <span className="absolute end-5 top-1 size-2 rounded-full bg-[#fe2c55]" />}
