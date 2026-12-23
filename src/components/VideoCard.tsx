@@ -19,7 +19,7 @@ type Props = {
 };
 
 function VideoCard({ video, active, muted, onComments, onMutate, onRequestAuth }: Props) {
-  const { t } = useI18n();
+  const { t, dir } = useI18n();
   const { user } = useAuth();
   const { push } = useToast();
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -236,7 +236,7 @@ function VideoCard({ video, active, muted, onComments, onMutate, onRequestAuth }
         </div>
       </div>
 
-      <div className="absolute bottom-5 left-4 right-[76px] z-10 max-w-[calc(100%-92px)] text-right text-white" dir="rtl">
+      <div className="absolute bottom-5 left-4 right-[76px] z-10 max-w-[calc(100%-92px)] text-end text-white" dir={dir}>
         <div className="flex min-w-0 items-center gap-2 drop-shadow-[0_1px_2px_rgba(0,0,0,.95)]">
           <Link to={`/profile/${video.owner?.username || ''}`} className="truncate text-[14px] font-bold">
             {video.owner?.display_name || `@${video.owner?.username || ''}`}
