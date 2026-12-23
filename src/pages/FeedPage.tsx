@@ -153,7 +153,7 @@ export default function FeedPage({ mode }: Props) {
               </Tabs.Trigger>
             </Tabs.List>
           </Tabs.Root>
-          <Link to="/studio" aria-label="LIVE" className="pointer-events-auto absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-md px-1.5 py-1 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,.9)]">
+          <Link to="/live" aria-label="LIVE" className="pointer-events-auto absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-md px-1.5 py-1 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,.9)]">
             <Radio className="size-5" />
             <span className="text-[10px] font-extrabold tracking-wide">LIVE</span>
           </Link>
