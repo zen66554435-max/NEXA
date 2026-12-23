@@ -18,8 +18,17 @@ export default http(async (req, res, ctx) => {
   need(ctx);
   if (!ctx.profile) throw httpError(403, 'profile_missing', 'Create your profile first.');
 
-  const { kind, fileName, contentType, sizeBytes } = req.body || {};
+  const { kind, fileName, contentType, sizeBytes, visibility = 'public' } = req.body || {};
   const isVideo = kind === 'video';
+  const restrictedVideo = isVideo && ['followers', 'private'].includes(visibility);
+  const muxPlaybackReady = Boolean(
+    process.env.MUX_TOKEN_ID && process.env.MUX_TOKEN_SECRET &&
+    process.env.MUX_SIGNING_KEY_ID && process.env.MUX_SIGNING_PRIVATE_KEY &&
+    process.env.MUX_WEBHOOK_SECRET
+  );
+  if (restrictedVideo && !muxPlaybackReady) {
+    throw httpError(503, 'restricted_upload_requires_signed_playback', 'Followers-only and private videos require signed Mux playback. Configure Mux or choose Public visibility.');
+  }
   const allowed = isVideo ? VIDEO_TYPES : IMAGE_TYPES;
   const maxBytes = isVideo ? MAX_VIDEO : MAX_IMAGE;
 
