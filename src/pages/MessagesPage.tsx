@@ -37,6 +37,7 @@ export default function MessagesPage() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [loadedConversationId, setLoadedConversationId] = useState<string | null>(null);
   const [body, setBody] = useState('');
   const [recipient, setRecipient] = useState('');
   const [showNew, setShowNew] = useState(false);
@@ -55,6 +56,7 @@ export default function MessagesPage() {
     if (!activeId) return;
     const result = await api<{ messages: Message[] }>(`/messages?conversationId=${encodeURIComponent(activeId)}`);
     setMessages(result.messages || []);
+    setLoadedConversationId(activeId);
   }, [activeId]);
 
   useEffect(() => {
@@ -69,7 +71,6 @@ export default function MessagesPage() {
   }, [loadConversations, ar, activeId]);
 
   useEffect(() => {
-    setMessages([]);
     if (!activeId) return;
     loadMessages().catch(() => setError(ar ? 'تعذر تحميل الرسائل.' : 'Could not load messages.'));
     const channel = supabase
@@ -104,8 +105,8 @@ export default function MessagesPage() {
       setActiveId(result.conversationId);
       setRecipient('');
       setShowNew(false);
-    } catch (err: any) {
-      setError(err?.message || (ar ? 'تعذر بدء المحادثة.' : 'Could not start conversation.'));
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : (ar ? 'تعذر بدء المحادثة.' : 'Could not start conversation.'));
     } finally {
       setSending(false);
     }
@@ -124,15 +125,16 @@ export default function MessagesPage() {
         body: { action: 'send', conversationId: activeId, body: nextBody },
       });
       await Promise.all([loadMessages(), loadConversations()]);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setBody(nextBody);
-      setError(err?.message || (ar ? 'تعذر إرسال الرسالة.' : 'Could not send message.'));
+      setError(err instanceof Error ? err.message : (ar ? 'تعذر إرسال الرسالة.' : 'Could not send message.'));
     } finally {
       setSending(false);
     }
   };
 
   const activeConversation = conversations.find((item) => item.id === activeId);
+  const visibleMessages = loadedConversationId === activeId ? messages : [];
   const currentUserId = user?.id || '';
 
   return (
@@ -196,7 +198,7 @@ export default function MessagesPage() {
                 </div>
               </header>
               <div className="flex-1 space-y-3 overflow-y-auto p-4" dir={dir}>
-                {messages.map((message) => (
+                {visibleMessages.map((message) => (
                   <div key={message.id} className={`flex ${message.sender_id === currentUserId ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-[82%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${message.sender_id === currentUserId ? 'bg-gradient-to-br from-brand-pink to-brand-violet text-white' : 'bg-white/[0.07] text-zinc-100'}`}>
                       <p className="whitespace-pre-wrap break-words">{message.body}</p>
