@@ -27,11 +27,42 @@ function VideoCard({ video, active, muted, onComments, onMutate, onRequestAuth }
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [progress, setProgress] = useState(0);
+  const watchedMsRef = useRef(0);
+  const lastMediaTimeRef = useRef(0);
+  const lastProgressSentAtRef = useRef(0);
+  const completionSentRef = useRef(false);
+  const hasPlayedRef = useRef(false);
+
+  const recordWatch = (eventType: 'progress' | 'complete' | 'replay' | 'skip', watchedMs: number) => {
+    if (!user || !active) return;
+    api('/watch', {
+      method: 'POST',
+      body: {
+        videoId: video.id,
+        eventType,
+        watchedMs: Math.max(0, Math.round(watchedMs)),
+        durationMs: Math.max(0, Math.round((video.duration_sec || 0) * 1000)),
+      },
+    }).catch(() => undefined);
+  };
 
   useEffect(() => {
     const el = videoRef.current;
     if (el) el.muted = muted;
   }, [muted]);
+
+  useEffect(() => {
+    if (active) {
+      watchedMsRef.current = 0;
+      lastMediaTimeRef.current = 0;
+      lastProgressSentAtRef.current = Date.now();
+      completionSentRef.current = false;
+      hasPlayedRef.current = false;
+    } else if (hasPlayedRef.current && !completionSentRef.current && watchedMsRef.current > 0) {
+      recordWatch('skip', watchedMsRef.current);
+      watchedMsRef.current = 0;
+    }
+  }, [active, video.id]);
 
   useEffect(() => {
     const el = videoRef.current;
@@ -133,11 +164,34 @@ function VideoCard({ video, active, muted, onComments, onMutate, onRequestAuth }
         playsInline
         preload={active ? 'auto' : 'metadata'}
         onClick={togglePlay}
-        onPlay={() => setPlaying(true)}
+        onPlay={() => { setPlaying(true); hasPlayedRef.current = true; }}
         onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => {
           const el = e.currentTarget;
-          if (el.duration) setProgress((el.currentTime / el.duration) * 100);
+          if (!el.duration) return;
+          setProgress((el.currentTime / el.duration) * 100);
+
+          const currentTime = el.currentTime;
+          const previousTime = lastMediaTimeRef.current;
+          if (currentTime + 0.8 < previousTime && previousTime / el.duration > 0.8 && currentTime < 1.5) {
+            recordWatch('replay', 0);
+          }
+          if (currentTime >= previousTime) {
+            watchedMsRef.current += Math.max(0, (currentTime - previousTime) * 1000);
+          }
+          lastMediaTimeRef.current = currentTime;
+
+          if (currentTime / el.duration >= 0.9 && !completionSentRef.current) {
+            completionSentRef.current = true;
+            recordWatch('complete', 0);
+            watchedMsRef.current = 0;
+          }
+
+          if (active && Date.now() - lastProgressSentAtRef.current >= 5000 && watchedMsRef.current >= 1000) {
+            recordWatch('progress', watchedMsRef.current);
+            watchedMsRef.current = 0;
+            lastProgressSentAtRef.current = Date.now();
+          }
         }}
         onError={() => setFailed(true)}
         className="absolute inset-0 size-full object-cover"
