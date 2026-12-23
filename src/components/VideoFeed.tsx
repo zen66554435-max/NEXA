@@ -30,7 +30,6 @@ export default function VideoFeed({ mode, lang = 'all', focusId, emptyState, cla
   const [error, setError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [commentsVideo, setCommentsVideo] = useState<FeedVideo | null>(null);
-  const [muted, setMuted] = useState(true);
   const [authPrompt, setAuthPrompt] = useState(false);
 
   const load = useCallback(
@@ -163,8 +162,7 @@ export default function VideoFeed({ mode, lang = 'all', focusId, emptyState, cla
             <VideoCard
               video={video}
               active={video.id === activeId}
-              muted={muted}
-              onToggleMute={() => setMuted((m) => !m)}
+              muted={true}
               onComments={() => setCommentsVideo(video)}
               onMutate={mutate}
               onRemove={remove}
