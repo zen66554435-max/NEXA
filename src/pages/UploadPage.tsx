@@ -122,9 +122,9 @@ export default function UploadPage() {
       setPublished(res.video);
       setStage('done');
       push(t('upload.published'), 'success');
-    } catch (err: any) {
+    } catch (err: unknown) {
       setStage('ready');
-      setError(err?.message || t('upload.uploadFailed'));
+      setError(err instanceof Error ? err.message : t('upload.uploadFailed'));
     }
   };
 
@@ -155,7 +155,7 @@ export default function UploadPage() {
                 {done ? <Check className="size-3.5" /> : index + 1}
               </span>
               <span className={`hidden text-xs font-semibold sm:block ${activeStep ? 'text-white' : 'text-zinc-500'}`}>
-                {t(step.label as any)}
+                {t(step.label as Parameters<typeof t>[0])}
               </span>
               {index < STEPS.length - 1 && <span className="h-px flex-1 bg-white/10" />}
             </div>
