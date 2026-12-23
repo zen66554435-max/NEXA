@@ -95,8 +95,9 @@ export default function UploadPage() {
         const info = await probeVideo(selected);
         setMeta(info);
         if (info.poster) {
-          setPosterFile(info.poster);
-          setPosterUrl(URL.createObjectURL(info.poster));
+          const generatedCover = new File([info.poster], 'poster.jpg', { type: info.poster.type || 'image/jpeg' });
+          setPosterFile(generatedCover);
+          setPosterUrl(URL.createObjectURL(generatedCover));
         }
         setStage('ready');
       } catch {
@@ -254,7 +255,7 @@ export default function UploadPage() {
             <Check className="size-7 text-emerald-300" />
           </div>
           <h2 className="mt-4 text-xl font-bold">{published.status === 'processing' ? t('upload.processingTitle') : t('upload.successTitle')}</h2>
-          <p className="mt-2 text-sm text-zinc-400">{published.status === 'processing' ? t('upload.processingDesc') : t('upload.successDesc')}</p>
+          <p className="mt-2 text-sm text-zinc-400">{published.status === 'processing' ? t('upload.processingMuxDesc') : t('upload.successDesc')}</p>
           {published.poster_url && (
             <img
               src={published.poster_url}
