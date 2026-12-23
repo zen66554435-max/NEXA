@@ -21,7 +21,7 @@ type Props = {
 export default function CommentSheet({ video, onClose, onCountChange }: Props) {
   const { t } = useI18n();
   const timeAgo = useTimeAgo();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const { push } = useToast();
   const [comments, setComments] = useState<CommentT[]>([]);
   const [loading, setLoading] = useState(true);
@@ -183,7 +183,7 @@ export default function CommentSheet({ video, onClose, onCountChange }: Props) {
                     }}
                     onDelete={() => removeComment(c)}
                     onReport={() => setReporting(c.id)}
-                    canDelete={user?.id === c.user?.id}
+                    canDelete={user?.id === c.user?.id || ['moderator', 'admin'].includes(profile?.role || '')}
                     timeAgo={timeAgo}
                   />
                   {c.reply_count > 0 && (
@@ -214,7 +214,7 @@ export default function CommentSheet({ video, onClose, onCountChange }: Props) {
                           }}
                           onDelete={() => removeComment(r)}
                           onReport={() => setReporting(r.id)}
-                          canDelete={user?.id === r.user?.id}
+                          canDelete={user?.id === r.user?.id || ['moderator', 'admin'].includes(profile?.role || '')}
                           timeAgo={timeAgo}
                         />
                       ))}
@@ -293,6 +293,9 @@ function CommentRow({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="truncate text-xs font-semibold text-zinc-900">@{comment.user?.username}</span>
+          {comment.user?.is_verified && (
+            <span aria-label="Verified" className="inline-flex size-3.5 shrink-0 items-center justify-center rounded-full bg-sky-500 text-[9px] font-bold text-white">✓</span>
+          )}
           <span className="text-[10px] text-zinc-400">{timeAgo(comment.created_at)}</span>
         </div>
         <p className="mt-0.5 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-zinc-700">
@@ -315,7 +318,7 @@ function CommentRow({
           <button
             type="button"
             onClick={onLike}
-            className={`flex items-center gap-1 font-semibold ${comment.liked ? 'text-brand-pink' : 'hover:text-white'}`}
+            className={`flex items-center gap-1 font-semibold ${comment.liked ? 'text-brand-pink' : 'text-zinc-400 hover:text-zinc-900'}`}
           >
             <Heart className={`size-3 ${comment.liked ? 'fill-current' : ''}`} />
             {formatCount(comment.likes_count)}

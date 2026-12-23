@@ -50,6 +50,7 @@ function VideoCard({
   const { user } = useAuth();
   const { push } = useToast();
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const actionLocks = useRef(new Set<string>());
   const shellRef = useRef<HTMLElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -104,6 +105,8 @@ function VideoCard({
 
   const like = async () => {
     if (!user) return onRequestAuth();
+    if (actionLocks.current.has('like')) return;
+    actionLocks.current.add('like');
     const next = !video.liked;
     onMutate(video.id, { liked: next, likes_count: Math.max(0, video.likes_count + (next ? 1 : -1)) });
     try {
@@ -115,11 +118,15 @@ function VideoCard({
     } catch {
       onMutate(video.id, { liked: video.liked, likes_count: video.likes_count });
       push(t('common.error'), 'error');
+    } finally {
+      actionLocks.current.delete('like');
     }
   };
 
   const save = async () => {
     if (!user) return onRequestAuth();
+    if (actionLocks.current.has('save')) return;
+    actionLocks.current.add('save');
     const next = !video.saved;
     onMutate(video.id, { saved: next, saves_count: Math.max(0, video.saves_count + (next ? 1 : -1)) });
     try {
@@ -131,19 +138,23 @@ function VideoCard({
     } catch {
       onMutate(video.id, { saved: video.saved, saves_count: video.saves_count });
       push(t('common.error'), 'error');
+    } finally {
+      actionLocks.current.delete('save');
     }
   };
 
   const share = async () => {
     const url = `${window.location.origin}/v/${video.id}`;
     try {
-      if (navigator.share) await navigator.share({ title: 'NEXA', text: video.caption, url });
-      else {
+      if (navigator.share) {
+        await navigator.share({ title: 'NEXA', text: video.caption, url });
+      } else {
         await copyText(url);
         push(t('common.copied'), 'success');
       }
-    } catch {
-      /* dismissed */
+    } catch (err: any) {
+      if (err?.name !== 'AbortError') push(t('common.error'), 'error');
+      return;
     }
     api('/share', { method: 'POST', body: { videoId: video.id } }).catch(() => undefined);
     onMutate(video.id, { shares_count: video.shares_count + 1 });
@@ -151,6 +162,8 @@ function VideoCard({
 
   const follow = async () => {
     if (!user) return onRequestAuth();
+    if (actionLocks.current.has('follow')) return;
+    actionLocks.current.add('follow');
     const next = !video.is_following;
     onMutate(video.id, { is_following: next });
     try {
@@ -162,6 +175,8 @@ function VideoCard({
     } catch {
       onMutate(video.id, { is_following: video.is_following });
       push(t('common.error'), 'error');
+    } finally {
+      actionLocks.current.delete('follow');
     }
   };
 
