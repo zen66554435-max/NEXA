@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- provider/context modules intentionally export their paired hooks. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { relativeTime } from './format';
 import type { Lang } from './types';
