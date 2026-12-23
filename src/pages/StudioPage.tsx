@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart3, Copy, ExternalLink, Eye, Heart, MessageCircle, Trash2, Upload } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
-import { useAuth } from '../contexts/AuthContext';
 import { api } from '../lib/api';
 import type { FeedVideo } from '../lib/types';
 import { copyText, formatCount } from '../lib/format';
