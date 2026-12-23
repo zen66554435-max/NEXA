@@ -27,7 +27,7 @@ function normalizeMode(mode: Props['mode']): FeedMode {
 }
 
 export default function FeedPage({ mode }: Props) {
-  const { t } = useI18n();
+  const { t, dir } = useI18n();
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
   const activeMode = normalizeMode(mode);
@@ -131,22 +131,22 @@ export default function FeedPage({ mode }: Props) {
           <Link to="/search" aria-label={t('nav.search')} className="pointer-events-auto absolute left-3 top-1/2 -translate-y-1/2 rounded-full p-2 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,.9)]">
             <Search className="size-6" />
           </Link>
-          <Tabs.Root value={activeMode} onValueChange={onTabChange} dir="rtl" className="pointer-events-auto h-full">
+          <Tabs.Root value={activeMode} onValueChange={onTabChange} dir={dir} className="pointer-events-auto h-full">
             <Tabs.List aria-label="اختيار موجز الفيديو" className="flex h-full items-stretch gap-5">
               <Tabs.Trigger value="suggested" className="relative flex h-full items-center text-sm font-semibold text-white/70 outline-none data-[state=active]:font-bold data-[state=active]:text-white">
-                المجتمع
+                {t('feed.community')}
                 {activeMode === 'suggested' && (
                   <motion.span layoutId="nexa-feed-tab-indicator" className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-white" transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 38 }} />
                 )}
               </Tabs.Trigger>
               <Tabs.Trigger value="following" className="relative flex h-full items-center text-sm font-semibold text-white/70 outline-none data-[state=active]:font-bold data-[state=active]:text-white">
-                أتابعه
+                {t('feed.following')}
                 {activeMode === 'following' && (
                   <motion.span layoutId="nexa-feed-tab-indicator" className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-white" transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 38 }} />
                 )}
               </Tabs.Trigger>
               <Tabs.Trigger value="foryou" className="relative flex h-full items-center text-sm font-semibold text-white/70 outline-none data-[state=active]:font-bold data-[state=active]:text-white">
-                لك
+                {t('feed.title')}
                 {activeMode === 'foryou' && (
                   <motion.span layoutId="nexa-feed-tab-indicator" className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-white" transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 38 }} />
                 )}
