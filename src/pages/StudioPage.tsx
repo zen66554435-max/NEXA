@@ -32,7 +32,7 @@ export default function StudioPage() {
 
   useEffect(() => {
     load()
-      .catch((err) => setError(err?.message || t('common.error')))
+      .catch((err) => setError(err instanceof Error ? err.message : t('common.error')))
       .finally(() => setLoading(false));
   }, [load, t]);
 
@@ -54,8 +54,8 @@ export default function StudioPage() {
       await api('/videos', { method: 'DELETE', body: { id: video.id } });
       setVideos((prev) => prev.filter((v) => v.id !== video.id));
       push(t('common.done'), 'success');
-    } catch (err: any) {
-      push(err?.message || t('common.error'), 'error');
+    } catch (err: unknown) {
+      push(err instanceof Error ? err.message : t('common.error'), 'error');
     }
   };
 
@@ -117,7 +117,7 @@ export default function StudioPage() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${STATUS_STYLE[v.status] || STATUS_STYLE.ready}`}>
-                    {t(`common.${v.status}` as any)}
+                    {t(`common.${v.status}` as Parameters<typeof t>[0])}
                   </span>
                   <span className="text-[11px] text-zinc-500">
                     {t(`common.${v.visibility === 'followers' ? 'followersOnly' : v.visibility === 'private' ? 'private' : 'public'}`)}
