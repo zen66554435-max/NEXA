@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img" aria-labelledby="title desc">
+<title id="title">NEXA — Pulse</title><desc id="desc">A forward-moving pulse symbol with NEXA wordmark.</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#F0257C"/><stop offset=".55" stop-color="#8B3FE8"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient></defs>
+<g transform="translate(25 40)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 91h30l23-52 32 104 26-72 18 20h36" stroke="url(#g)" stroke-width="12"/><path d="M151 61 181 91l-30 30" stroke="#F7F4FA" stroke-width="10"/></g>
+<text x="245" y="143" fill="#F7F4FA" font-family="Sora,Arial,sans-serif" font-size="88" font-weight="800" letter-spacing="8">NEXA</text>
+</svg>
