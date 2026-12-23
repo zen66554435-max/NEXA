@@ -15,7 +15,7 @@ export default http(async (req, res, ctx) => {
   const duration = Math.max(0, Math.min(3600000, Math.floor(Number(durationMs) || 0)));
   if (watched > duration && duration > 0) throw httpError(400, 'watch_duration_invalid', 'Invalid watch duration.');
 
-  await requireVideoAccess(ctx.service, videoId, ctx.user);
+  const video = await requireVideoAccess(ctx.service, videoId, ctx.user);
 
   const { error } = await ctx.service.from('video_watch_events').insert({
     user_id: ctx.user.id,
