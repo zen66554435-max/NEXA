@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart3, Copy, ExternalLink, Eye, Heart, MessageCircle, Trash2, Upload } from 'lucide-react';
+import { BarChart3, Copy, ExternalLink, Eye, Heart, MessageCircle, Radio, Trash2, Upload } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
 import { api } from '../lib/api';
 import type { FeedVideo } from '../lib/types';
@@ -17,7 +17,7 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 export default function StudioPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { push } = useToast();
   const [videos, setVideos] = useState<FeedVideo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -70,10 +70,16 @@ export default function StudioPage() {
           <h1 className="text-xl font-bold sm:text-2xl">{t('studio.title')}</h1>
           <p className="mt-1.5 text-sm text-zinc-400">{t('studio.subtitle')}</p>
         </div>
-        <Link to="/upload" className="btn btn-primary">
-          <Upload className="size-4" />
-          {t('studio.uploadFirst')}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/live" className="btn btn-ghost">
+            <Radio className="size-4" />
+            {lang === 'ar' ? 'ابدأ بثاً مباشراً' : 'Start live'}
+          </Link>
+          <Link to="/upload" className="btn btn-primary">
+            <Upload className="size-4" />
+            {t('studio.uploadFirst')}
+          </Link>
+        </div>
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
