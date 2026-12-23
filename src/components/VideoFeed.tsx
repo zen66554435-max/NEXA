@@ -54,8 +54,8 @@ export default function VideoFeed({ mode, lang = 'all', focusId, emptyState, cla
           const seen = new Set(prev.map((v) => v.id));
           return [...prev, ...data.items.filter((v) => !seen.has(v.id))];
         });
-      } catch (err: any) {
-        setError(err?.message || t('errors.generic'));
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : t('errors.generic'));
       } finally {
         setLoading(false);
         setLoadingMore(false);
@@ -66,8 +66,24 @@ export default function VideoFeed({ mode, lang = 'all', focusId, emptyState, cla
   );
 
   useEffect(() => {
-    load(true);
-  }, [load]);
+    let active = true;
+    api<{ items: FeedVideo[]; nextOffset: number; hasMore: boolean }>(
+      `/feed?mode=${mode}&offset=0&limit=8&lang=${lang}`,
+    )
+      .then((data) => {
+        if (!active) return;
+        offsetRef.current = data.nextOffset;
+        setHasMore(data.hasMore);
+        setItems(data.items);
+      })
+      .catch((err: unknown) => {
+        if (active) setError(err instanceof Error ? err.message : t('errors.generic'));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [mode, lang, t]);
 
   const syncActive = useCallback(() => {
     const el = scrollerRef.current;
