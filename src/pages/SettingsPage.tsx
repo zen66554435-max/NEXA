@@ -61,8 +61,8 @@ export default function SettingsPage() {
       await api('/profiles', { method: 'PATCH', body: form });
       await refresh();
       push(t('settings.saved'), 'success');
-    } catch (err: any) {
-      push(err?.message || t('common.error'), 'error');
+    } catch (err: unknown) {
+      push(err instanceof Error ? err.message : t('common.error'), 'error');
     } finally {
       setSaving(false);
     }
@@ -81,8 +81,8 @@ export default function SettingsPage() {
       await api('/profiles', { method: 'PATCH', body: { avatar_url: url } });
       await refresh();
       push(t('settings.saved'), 'success');
-    } catch (err: any) {
-      push(err?.message || t('common.error'), 'error');
+    } catch (err: unknown) {
+      push(err instanceof Error ? err.message : t('common.error'), 'error');
     } finally {
       setUploading(false);
     }
@@ -93,8 +93,8 @@ export default function SettingsPage() {
       await api('/blocks', { method: 'POST', body: { userId: id } });
       setBlocked((prev) => prev.filter((p) => p.id !== id));
       push(t('feed.unblocked'), 'success');
-    } catch (err: any) {
-      push(err?.message || t('common.error'), 'error');
+    } catch (err: unknown) {
+      push(err instanceof Error ? err.message : t('common.error'), 'error');
     }
   };
 
