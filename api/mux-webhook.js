@@ -59,7 +59,7 @@ export default async function handler(req, res) {
         .maybeSingle();
       const playback = (data.playback_ids || []).find((item) => item.policy === 'signed') || (data.playback_ids || [])[0];
       const videoTrack = (data.tracks || []).find((track) => track.type === 'video');
-      await service.from('videos')
+      const { data: updated } = await service.from('videos')
         .update({
           mux_asset_id: data.id,
           mux_playback_id: playback?.id || null,
@@ -72,8 +72,11 @@ export default async function handler(req, res) {
           processed_at: new Date().toISOString(),
         })
         .eq('id', videoId)
-        .eq('provider', 'mux');
-      if (current && current.status !== 'ready') await bump('profiles', current.owner_id, 'video_count', 1);
+        .eq('provider', 'mux')
+        .neq('status', 'ready')
+        .select('id,owner_id')
+        .maybeSingle();
+      if (updated?.owner_id) await bump('profiles', updated.owner_id, 'video_count', 1);
     } else if (event.type === 'video.asset.errored' || event.type === 'video.upload.errored') {
       const reason = data.errors?.messages?.join('; ') || data.error?.message || 'Mux processing failed';
       await service.from('videos')
