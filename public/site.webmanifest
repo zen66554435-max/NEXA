@@ -1,0 +1,12 @@
+{
+  "name": "NEXA",
+  "short_name": "NEXA",
+  "description": "اكتشف وشارك مقاطع الفيديو القصيرة",
+  "start_url": "/foryou",
+  "display": "standalone",
+  "background_color": "#07060a",
+  "theme_color": "#07060a",
+  "icons": [
+    { "src": "/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
