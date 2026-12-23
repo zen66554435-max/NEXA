@@ -102,7 +102,7 @@ export default http(async (req, res, ctx) => {
       size_bytes: object.metadata?.size || Number(body.size_bytes) || null,
     };
 
-    const { data: created, error } = await ctx.supa.from('videos').insert(row).select('*').single();
+    const { data: created, error } = await ctx.service.from('videos').insert(row).select('*').single();
     if (error) throw error;
 
     const result = await processVideo(ctx.service, created);
