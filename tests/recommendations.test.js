@@ -38,5 +38,5 @@ test('feed diversification limits repeated creators and dominant tags in the fir
   assert.equal(result.length, videos.length);
   assert.equal(result[0].id, '1');
   assert.equal(result[1].id, '2');
-  assert.equal(result[2].id, '5');
+  assert.equal(result.at(-1).id, '3');
 });
