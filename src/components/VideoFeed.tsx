@@ -66,10 +66,6 @@ export default function VideoFeed({ mode, lang = 'all', focusId, emptyState, cla
   );
 
   useEffect(() => {
-    setItems([]);
-    setHasMore(true);
-    setActiveId(null);
-    viewedRef.current.clear();
     load(true);
   }, [load]);
 
