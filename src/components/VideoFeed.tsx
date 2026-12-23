@@ -121,11 +121,6 @@ export default function VideoFeed({ mode, lang = 'all', focusId, emptyState, cla
   const mutate = (id: string, patch: Partial<FeedVideo>) =>
     setItems((prev) => prev.map((v) => (v.id === id ? { ...v, ...patch } : v)));
 
-  const remove = (id: string) => {
-    setItems((prev) => prev.filter((v) => v.id !== id));
-    if (commentsVideo?.id === id) setCommentsVideo(null);
-  };
-
   if (loading) {
     return (
       <div className={`flex h-full items-center justify-center bg-black ${className}`}>
@@ -165,7 +160,6 @@ export default function VideoFeed({ mode, lang = 'all', focusId, emptyState, cla
               muted={true}
               onComments={() => setCommentsVideo(video)}
               onMutate={mutate}
-              onRemove={remove}
               onRequestAuth={() => setAuthPrompt(true)}
             />
           </div>
