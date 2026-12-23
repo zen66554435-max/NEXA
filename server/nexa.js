@@ -1,11 +1,28 @@
 import { createClient } from '@supabase/supabase-js';
+import { importPKCS8, SignJWT } from 'jose';
 import service from './internal/db-client.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
 
 export const BUCKET = 'media';
+
 export { service };
+
+let muxSigningKeyPromise = null;
+
+async function muxPlaybackToken(playbackId, audience) {
+  const keyId = process.env.MUX_SIGNING_KEY_ID;
+  const privatePem = process.env.MUX_SIGNING_PRIVATE_KEY?.replace(/\\n/g, '\n');
+  if (!keyId || !privatePem || !playbackId) return null;
+  if (!muxSigningKeyPromise) muxSigningKeyPromise = importPKCS8(privatePem, 'RS256');
+  const key = await muxSigningKeyPromise;
+  return new SignJWT({ sub: playbackId, aud: audience })
+    .setProtectedHeader({ alg: 'RS256', kid: keyId })
+    .setIssuedAt()
+    .setExpirationTime('6h')
+    .sign(key);
+}
 
 export function httpError(status, code, message) {
   const err = new Error(message || code || 'error');
@@ -180,9 +197,33 @@ export async function hydrateVideos(videos, userId) {
   const savedSet = new Set((saves.data || []).map((r) => r.video_id));
   const followSet = new Set((follows.data || []).map((r) => r.followee_id));
 
-  return videos
-    .filter((v) => ownerMap.has(v.owner_id))
-    .map((v) => ({
+  const visibleVideos = videos.filter((video) => {
+    if (!ownerMap.has(video.owner_id)) return false;
+    if (video.visibility === 'public') return true;
+    if (userId && video.owner_id === userId) return true;
+    if (video.visibility === 'followers' && userId && followSet.has(video.owner_id)) return true;
+    return false;
+  });
+
+  return Promise.all(visibleVideos.map(async (v) => {
+    let videoUrl = v.video_url;
+    let posterUrl = v.poster_url;
+    if (v.provider === 'mux' && v.mux_playback_id) {
+      if (v.mux_playback_policy === 'signed') {
+        const [videoToken, imageToken] = await Promise.all([
+          muxPlaybackToken(v.mux_playback_id, 'v'),
+          muxPlaybackToken(v.mux_playback_id, 't'),
+        ]);
+        videoUrl = videoToken ? `https://stream.mux.com/${v.mux_playback_id}.m3u8?token=${videoToken}` : null;
+        if (!posterUrl && imageToken) {
+          posterUrl = `https://image.mux.com/${v.mux_playback_id}/thumbnail.jpg?token=${imageToken}`;
+        }
+      } else {
+        videoUrl = `https://stream.mux.com/${v.mux_playback_id}.m3u8`;
+        if (!posterUrl) posterUrl = `https://image.mux.com/${v.mux_playback_id}/thumbnail.jpg`;
+      }
+    }
+    return {
       id: v.id,
       owner_id: v.owner_id,
       caption: v.caption || '',
@@ -190,8 +231,9 @@ export async function hydrateVideos(videos, userId) {
       lang: v.lang || 'ar',
       visibility: v.visibility || 'public',
       status: v.status,
-      video_url: v.video_url,
-      poster_url: v.poster_url,
+      provider: v.provider || 'supabase',
+      video_url: videoUrl,
+      poster_url: posterUrl,
       duration_sec: v.duration_sec,
       width: v.width,
       height: v.height,
@@ -209,7 +251,8 @@ export async function hydrateVideos(videos, userId) {
       saved: savedSet.has(v.id),
       is_owner: userId === v.owner_id,
       is_following: followSet.has(v.owner_id),
-    }));
+    };
+  }));
 }
 
 export async function blockedIdsFor(userId) {
