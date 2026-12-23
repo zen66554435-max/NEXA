@@ -15,6 +15,7 @@ export type Profile = {
   likes_received: number;
   preferred_lang?: Lang;
   created_at: string;
+  age_verified_at?: string | null;
   banned?: boolean;
 };
 
