@@ -115,8 +115,8 @@ export default function ProfilePage() {
       });
       setData((d) => (d ? { ...d, is_blocked: res.blocked } : d));
       push(res.blocked ? t('feed.blocked') : t('feed.unblocked'), 'success');
-    } catch (err: any) {
-      push(err?.message || t('common.error'), 'error');
+    } catch (err: unknown) {
+      push(err instanceof Error ? err.message : t('common.error'), 'error');
     }
   };
 
