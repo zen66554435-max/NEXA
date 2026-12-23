@@ -21,12 +21,12 @@ Official public pricing snapshot reviewed on 2026-12-23. Re-check provider calcu
 
 | Provider | Storage | Delivery | Notes |
 |---|---:|---:|---|
-| Cloudflare Stream | $5 per 1,000 stored video minutes/month | $1 per 1,000 delivered minutes | Ingress and encoding included; bandwidth included with no separate egress fee. On-demand and live delivery share the minute-based model. |
-| Mux Basic (up to 720p) | Starts at $0.0024 per stored minute/month | First 100,000 delivery minutes/month free, then starts at $0.0008/min | Basic input/encoding starts free; signed URLs and security features are included. Free plan lists up to 10 stored videos. |
+| Cloudflare Stream | $5 per 1,000 stored video minutes/month | $1 per 1,000 delivered minutes | Ingress and encoding are free; bandwidth is included with no separate egress fee. On-demand and live video are billed by the same minute model. WebRTC live delivery billing began Oct 15, 2026. |
+| Mux Basic (up to 720p) | Starts at $0.0024 per stored minute/month | First 100,000 delivery minutes/month free, then starts at $0.0008/min | Basic input/encoding is free and is on-demand only. Free plan: up to 10 stored videos; Pay-as-you-go: no storage limit and $20 monthly usage credit. Signed URLs are free. |
 
-**Current implementation decision: Mux first.** The signed playback and webhook pipeline is already wired into NEXA, and signed playback is required for followers-only/private videos. Cloudflare Stream remains a possible later migration; adding Cloudflare credentials alone does not activate it.
+**Current implementation decision: Mux for on-demand uploads, LiveKit for live rooms.** The Mux Basic signed-playback and webhook pipeline is wired into NEXA and is required for followers-only/private videos. Mux Basic does not support live streaming; Mux live requires Plus or Premium encoding, so the current LiveKit integration is a separate live service and its usage costs are not included in this comparison. Cloudflare Stream remains a possible later all-in-one video alternative; adding Cloudflare credentials alone does not activate it.
 
-Official pricing:
+Official pricing (reviewed 2026-12-23):
 - Mux: https://www.mux.com/pricing
 - Mux detailed pricing: https://www.mux.com/docs/pricing/overview
 - Cloudflare Stream: https://developers.cloudflare.com/stream/pricing/
