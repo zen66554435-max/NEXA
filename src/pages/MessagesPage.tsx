@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, MessageCircle, Send, Users } from 'lucide-react';
 import { api } from '../lib/api';
+import { useAuth } from '../contexts/AuthContext';
 import { useI18n } from '../lib/i18n';
 import supabase from '../lib/supabase';
 import Avatar from '../components/Avatar';
@@ -31,6 +32,7 @@ type Message = {
 
 export default function MessagesPage() {
   const { lang, dir } = useI18n();
+  const { user } = useAuth();
   const ar = lang === 'ar';
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -64,7 +66,7 @@ export default function MessagesPage() {
       .catch(() => alive && setError(ar ? 'تعذر تحميل المحادثات.' : 'Could not load conversations.'))
       .finally(() => alive && setLoading(false));
     return () => { alive = false; };
-  }, [loadConversations, ar]);
+  }, [loadConversations, ar, activeId]);
 
   useEffect(() => {
     setMessages([]);
@@ -109,7 +111,7 @@ export default function MessagesPage() {
     }
   };
 
-  const sendMessage = async (event: React.FormEvent) => {
+  const sendMessage = async (event: FormEvent) => {
     event.preventDefault();
     if (!activeId || !body.trim() || sending) return;
     const nextBody = body.trim();
@@ -131,7 +133,7 @@ export default function MessagesPage() {
   };
 
   const activeConversation = conversations.find((item) => item.id === activeId);
-  const currentUserId = '';
+  const currentUserId = user?.id || '';
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-64px)] max-w-6xl flex-col px-3 pb-24 pt-4 lg:h-[calc(100dvh-24px)] lg:px-6 lg:pb-6">
@@ -166,7 +168,7 @@ export default function MessagesPage() {
             {loading ? (
               <p className="p-4 text-sm text-zinc-500">{ar ? 'جار التحميل…' : 'Loading…'}</p>
             ) : conversations.length ? conversations.map((conversation) => {
-              const other = conversation.members.find((member) => member.user_id !== currentUserId(''));
+              const other = conversation.members.find((member) => member.user_id !== currentUserId);
               return (
                 <button key={conversation.id} type="button" onClick={() => setActiveId(conversation.id)} className={`flex w-full items-center gap-3 border-b border-white/[0.05] px-4 py-3 text-start transition hover:bg-white/[0.04] ${activeId === conversation.id ? 'bg-white/[0.06]' : ''}`}>
                   <Avatar src={other?.profile?.avatar_url} name={conversation.title} size={42} />
@@ -195,7 +197,7 @@ export default function MessagesPage() {
               </header>
               <div className="flex-1 space-y-3 overflow-y-auto p-4" dir={dir}>
                 {messages.map((message) => (
-                  <div key={message.id} className={`flex ${message.sender_id === currentUserId('') ? 'justify-end' : 'justify-start'}`}>
+                  <div key={message.id} className={`flex ${message.sender_id === currentUserId ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-[82%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${message.sender_id === currentUserId('') ? 'bg-gradient-to-br from-brand-pink to-brand-violet text-white' : 'bg-white/[0.07] text-zinc-100'}`}>
                       <p className="whitespace-pre-wrap break-words">{message.body}</p>
                       <time className="mt-1 block text-[10px] opacity-60">{new Date(message.created_at).toLocaleTimeString(lang === 'ar' ? 'ar' : 'en', { hour: '2-digit', minute: '2-digit' })}</time>
