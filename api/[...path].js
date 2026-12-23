@@ -44,7 +44,7 @@ export default async function handler(req, res) {
   const raw = req.query?.path;
   const fromParam = Array.isArray(raw) ? raw.join('/') : String(raw || '');
   const pathname = new URL(req.url || '/', 'http://localhost').pathname;
-  const route = fromParam || pathname.replace(/^\\/api\\/?/, '').split('/')[0];
+  const route = fromParam || pathname.split('/').filter(Boolean).slice(1)[0] || '';
   const endpoint = routes[route];
   if (!endpoint) {
     return res.status(404).json({ error: 'not_found', message: 'API route not found' });
