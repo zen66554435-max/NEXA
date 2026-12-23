@@ -77,7 +77,6 @@ function VideoCard({ video, active, muted, onComments, onMutate, onRequestAuth }
       }
     } else {
       el.pause();
-      setPlaying(false);
     }
   }, [active]);
 
