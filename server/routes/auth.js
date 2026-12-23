@@ -5,7 +5,7 @@ export default http(async (req, res, ctx) => {
     if (!ctx.user) return res.status(200).json({ user: null, profile: null });
     return res.status(200).json({
       user: { id: ctx.user.id, email: ctx.user.email },
-      profile: ctx.profile ? publicProfile(ctx.profile) : null,
+      profile: ctx.profile ? { ...publicProfile(ctx.profile), age_verified_at: ctx.profile.age_verified_at || null } : null,
     });
   }
 
