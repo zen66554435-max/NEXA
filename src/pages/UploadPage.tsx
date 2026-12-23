@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Check, CloudUpload, Loader2, RefreshCw, X } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
@@ -6,7 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { api } from '../lib/api';
 import type { FeedVideo, Visibility } from '../lib/types';
 import { formatBytes, formatDuration } from '../lib/format';
-import { probeVideo, isVideoFile, MAX_VIDEO_BYTES, type VideoMeta } from '../lib/videoMeta';
+import { probeVideo, isVideoFile, MAX_VIDEO_BYTES, MAX_IMAGE_BYTES, type VideoMeta } from '../lib/videoMeta';
 import { signUpload, uploadSigned } from '../lib/uploader';
 import { useToast } from '../components/Toast';
 
@@ -24,16 +24,23 @@ export default function UploadPage() {
   const { push } = useToast();
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const posterInputRef = useRef<HTMLInputElement | null>(null);
+  const draftKey = 'nexa-upload-draft:' + (user?.id || 'guest');
+  const [draft] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(draftKey) || 'null') as { caption?: string; lang?: 'ar' | 'en'; visibility?: Visibility } | null; }
+    catch { return null; }
+  });
 
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [posterUrl, setPosterUrl] = useState<string | null>(null);
+  const [posterFile, setPosterFile] = useState<File | null>(null);
   const [meta, setMeta] = useState<VideoMeta | null>(null);
   const [stage, setStage] = useState<Stage>('pick');
   const [progress, setProgress] = useState(0);
-  const [caption, setCaption] = useState('');
-  const [lang, setLang] = useState<'ar' | 'en'>('ar');
-  const [visibility, setVisibility] = useState<Visibility>('public');
+  const [caption, setCaption] = useState(draft?.caption || '');
+  const [lang, setLang] = useState<'ar' | 'en'>(draft?.lang === 'en' ? 'en' : 'ar');
+  const [visibility, setVisibility] = useState<Visibility>(draft?.visibility || 'public');
   const [error, setError] = useState<string | null>(null);
   const [published, setPublished] = useState<FeedVideo | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -43,12 +50,14 @@ export default function UploadPage() {
     setMeta(null);
     setPreviewUrl(null);
     setPosterUrl(null);
+    setPosterFile(null);
     setStage('pick');
     setProgress(0);
     setCaption('');
     setError(null);
     setPublished(null);
-  }, []);
+    try { localStorage.removeItem(draftKey); } catch { /* storage may be unavailable */ }
+  }, [draftKey]);
 
   const handleFile = useCallback(
     async (selected: File) => {
@@ -67,7 +76,10 @@ export default function UploadPage() {
       try {
         const info = await probeVideo(selected);
         setMeta(info);
-        if (info.poster) setPosterUrl(URL.createObjectURL(info.poster));
+        if (info.poster) {
+          setPosterFile(info.poster);
+          setPosterUrl(URL.createObjectURL(info.poster));
+        }
         setStage('ready');
       } catch {
         setError(t('upload.invalidType'));
@@ -91,10 +103,10 @@ export default function UploadPage() {
       await uploadSigned(videoSign, file, file.type, setProgress);
 
       let posterPath: string | null = null;
-      if (meta.poster) {
-        const posterFile = new File([meta.poster], 'poster.jpg', { type: 'image/jpeg' });
-        const posterSign = await signUpload('image', posterFile);
-        await uploadSigned(posterSign, posterFile, 'image/jpeg');
+      const selectedPoster = posterFile || (meta.poster ? new File([meta.poster], 'poster.jpg', { type: 'image/jpeg' }) : null);
+      if (selectedPoster) {
+        const posterSign = await signUpload('image', selectedPoster);
+        await uploadSigned(posterSign, selectedPoster, selectedPoster.type || 'image/jpeg');
         posterPath = posterSign.path;
       }
 
@@ -121,6 +133,7 @@ export default function UploadPage() {
       }
       setPublished(res.video);
       setStage('done');
+      try { localStorage.removeItem(draftKey); } catch { /* storage may be unavailable */ }
       push(t('upload.published'), 'success');
     } catch (err: unknown) {
       setStage('ready');
@@ -221,6 +234,27 @@ export default function UploadPage() {
                       {meta?.width}×{meta?.height}
                     </span>
                     <span>{formatBytes(file.size)}</span>
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                    <input
+                      ref={posterInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={(event) => {
+                        const selected = event.target.files?.[0];
+                        if (selected && selected.type.startsWith('image/') && selected.size <= MAX_IMAGE_BYTES) {
+                          setPosterFile(selected);
+                          setPosterUrl(URL.createObjectURL(selected));
+                        } else if (selected) {
+                          setError(t('upload.invalidType'));
+                        }
+                        event.target.value = '';
+                      }}
+                    />
+                    <button type="button" onClick={() => posterInputRef.current?.click()} className="btn btn-ghost px-3 py-1.5 text-xs">
+                      {t('upload.chooseCover')}
+                    </button>
                   </div>
                   <button
                     type="button"
