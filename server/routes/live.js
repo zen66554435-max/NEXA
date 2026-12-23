@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { AccessToken, RoomServiceClient } from 'livekit-server-sdk';
 import { http, need, httpError, publicProfile } from '../server/nexa.js';
 
@@ -77,7 +78,7 @@ export default http(async (req, res, ctx) => {
       .maybeSingle();
     if (existing) throw httpError(409, 'live_already_active', 'You already have an active live room.');
 
-    const id = crypto.randomUUID();
+    const id = randomUUID();
     const roomName = 'nexa-live-' + id;
     await config.rooms.createRoom({ name: roomName, emptyTimeout: 60, maxParticipants: 1000 });
     const { data: room, error } = await service
