@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Hash, Search as SearchIcon, Sparkles, Users } from 'lucide-react';
+import { Hash, Search as SearchIcon, Sparkles } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../lib/api';
@@ -29,33 +29,32 @@ export default function SearchPage() {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const q = params.get('q') || '';
-  const [input, setInput] = useState(q);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const [results, setResults] = useState<Results | null>(null);
   const [recs, setRecs] = useState<Recs | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loadedQuery, setLoadedQuery] = useState<string | null>(null);
+  const loading = loadedQuery !== q;
 
   useEffect(() => {
-    setInput(q);
-  }, [q]);
-
-  useEffect(() => {
-    setLoading(true);
+    let active = true;
+    const finish = () => { if (active) setLoadedQuery(q); };
     if (!q) {
       api<Recs>('/recommendations')
-        .then(setRecs)
-        .catch(() => setRecs(null))
-        .finally(() => setLoading(false));
-      return;
+        .then((data) => { if (active) setRecs(data); })
+        .catch(() => { if (active) setRecs(null); })
+        .finally(finish);
+    } else {
+      api<Results>(`/search?q=${encodeURIComponent(q)}`)
+        .then((data) => { if (active) setResults(data); })
+        .catch(() => { if (active) setResults(null); })
+        .finally(finish);
     }
-    api<Results>(`/search?q=${encodeURIComponent(q)}`)
-      .then(setResults)
-      .catch(() => setResults(null))
-      .finally(() => setLoading(false));
+    return () => { active = false; };
   }, [q]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const term = input.trim().replace(/^#/, '');
+    const term = (inputRef.current?.value || '').trim().replace(/^#/, '');
     setParams(term ? { q: term } : {});
   };
 
@@ -67,8 +66,9 @@ export default function SearchPage() {
         <SearchIcon className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
         <input
           className="field py-3 ps-10"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
+          key={q}
+          ref={inputRef}
+          defaultValue={q}
           placeholder={t('search.placeholder')}
         />
       </form>
