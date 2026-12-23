@@ -37,16 +37,17 @@ export async function api<T = unknown>(path: string, options: Options = {}): Pro
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal,
     });
-  } catch (err: any) {
-    if (err?.name === 'AbortError') throw err;
+  } catch (err: unknown) {
+    if (err instanceof Error && err.name === 'AbortError') throw err;
     throw new ApiError('network_error', 0, 'network_error');
   }
 
   const text = await res.text();
-  let payload: any = null;
+  let payload: { message?: string; error?: string } | null = null;
   if (text) {
     try {
-      payload = JSON.parse(text);
+      const parsed: unknown = JSON.parse(text);
+      payload = typeof parsed === 'object' && parsed !== null ? parsed as { message?: string; error?: string } : { message: text };
     } catch {
       payload = { message: text };
     }
