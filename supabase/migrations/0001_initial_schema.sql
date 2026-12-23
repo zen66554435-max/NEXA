@@ -37,12 +37,33 @@ create policy "authors delete own posts" on public.posts for delete to authentic
 create policy "follows readable by authenticated users" on public.follows for select to authenticated using (true);
 create policy "users follow as themselves" on public.follows for insert to authenticated with check (follower_id=auth.uid());
 create policy "users unfollow as themselves" on public.follows for delete to authenticated using (follower_id=auth.uid());
-create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path='' as $$
-declare requested_username text;
+-- Keep the trigger function outside exposed schemas. It is only invoked by the auth.users trigger.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+create or replace function private.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+ requested_username text;
+ safe_username text;
 begin
- requested_username:=lower(coalesce(new.raw_user_meta_data->>'username','user_'||substr(new.id::text,1,8)));
- insert into public.profiles(id,username,display_name) values(new.id,requested_username,coalesce(new.raw_user_meta_data->>'display_name',''));
+ requested_username := coalesce(new.raw_user_meta_data ->> 'username', '');
+ safe_username := lower(regexp_replace(requested_username, '[^a-zA-Z0-9_]', '', 'g'));
+ if char_length(safe_username) < 3 then
+   safe_username := 'user_' || substr(new.id::text, 1, 8);
+ elsif char_length(safe_username) > 24 then
+   safe_username := substr(safe_username, 1, 24);
+ end if;
+ insert into public.profiles(id, username, display_name)
+ values (new.id, safe_username, coalesce(new.raw_user_meta_data ->> 'display_name', ''));
  return new;
-end; $$;
+end;
+$;
+revoke all on function private.handle_new_user() from public, anon, authenticated;
 drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
+create trigger on_auth_user_created
+after insert on auth.users
+for each row execute procedure private.handle_new_user();
