@@ -34,7 +34,8 @@ export default function ModerationPage() {
   const [tab, setTab] = useState<Tab>('queue');
   const [data, setData] = useState<ModData | null>(null);
   const [reports, setReports] = useState<ReportT[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
+  const loading = isModerator && !loaded;
   const [note, setNote] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -50,14 +51,25 @@ export default function ModerationPage() {
   }, []);
 
   useEffect(() => {
-    if (!isModerator) {
-      setLoading(false);
-      return;
-    }
-    load()
-      .catch((err) => push(err?.message || t('common.error'), 'error'))
-      .finally(() => setLoading(false));
-  }, [isModerator, load, push, t]);
+    if (!isModerator) return;
+    let active = true;
+    Promise.all([
+      api<ModData>('/moderation'),
+      api<{ items: ReportT[] }>('/reports'),
+    ])
+      .then(([modData, reportData]) => {
+        if (!active) return;
+        setData(modData);
+        setReports(reportData.items || []);
+      })
+      .catch((err: unknown) => {
+        if (active) push(err instanceof Error ? err.message : t('common.error'), 'error');
+      })
+      .finally(() => {
+        if (active) setLoaded(true);
+      });
+    return () => { active = false; };
+  }, [isModerator, push, t]);
 
   const act = async (report: ReportT, action: 'dismiss' | 'remove' | 'ban') => {
     setBusyId(report.id);
@@ -66,8 +78,8 @@ export default function ModerationPage() {
       push(t('moderation.actionDone'), 'success');
       setNote('');
       await load();
-    } catch (err: any) {
-      push(err?.message || t('common.error'), 'error');
+    } catch (err: unknown) {
+      push(err instanceof Error ? err.message : t('common.error'), 'error');
     } finally {
       setBusyId(null);
     }
@@ -78,8 +90,8 @@ export default function ModerationPage() {
       await api('/moderation', { method: 'POST', body });
       push(t('moderation.actionDone'), 'success');
       await load();
-    } catch (err: any) {
-      push(err?.message || t('common.error'), 'error');
+    } catch (err: unknown) {
+      push(err instanceof Error ? err.message : t('common.error'), 'error');
     }
   };
 
@@ -154,7 +166,7 @@ export default function ModerationPage() {
                               <span className="font-semibold text-zinc-200">@{r.reporter?.username}</span>
                             </p>
                             <p className="text-[11px] text-zinc-600">
-                              {t(`moderation.status${r.status.charAt(0).toUpperCase()}${r.status.slice(1)}` as any)} ·{' '}
+                              {t(`moderation.status${r.status.charAt(0).toUpperCase()}${r.status.slice(1)}` as Parameters<typeof t>[0])} ·{' '}
                               {timeAgo(r.created_at)}
                             </p>
                           </div>
@@ -232,7 +244,7 @@ export default function ModerationPage() {
                         </>
                       ) : (
                         <p className="mt-3 text-[11px] text-zinc-500">
-                          {r.resolution || t(`moderation.status${r.status.charAt(0).toUpperCase()}${r.status.slice(1)}` as any)}
+                          {r.resolution || t(`moderation.status${r.status.charAt(0).toUpperCase()}${r.status.slice(1)}` as Parameters<typeof t>[0])}
                         </p>
                       )}
                     </div>
