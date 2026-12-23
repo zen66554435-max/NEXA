@@ -14,7 +14,7 @@ export default http(async (req, res, ctx) => {
   const { data: target } = await ctx.service.from('profiles').select('id').eq('id', userId).maybeSingle();
   if (!target) throw httpError(404, 'user_not_found', 'That account does not exist.');
 
-  const { data: existing } = await ctx.supa
+  const { data: existing } = await ctx.service
     .from('blocks')
     .select('id')
     .eq('blocker_id', ctx.user.id)
@@ -22,12 +22,12 @@ export default http(async (req, res, ctx) => {
     .maybeSingle();
 
   if (existing) {
-    const { error } = await ctx.supa.from('blocks').delete().eq('id', existing.id);
+    const { error } = await ctx.service.from('blocks').delete().eq('id', existing.id);
     if (error) throw error;
     return res.status(200).json({ blocked: false });
   }
 
-  const { error } = await ctx.supa
+  const { error } = await ctx.service
     .from('blocks')
     .insert({ blocker_id: ctx.user.id, blocked_id: userId });
   if (error) throw error;
