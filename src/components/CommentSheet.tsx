@@ -45,8 +45,13 @@ export default function CommentSheet({ video, onClose, onCountChange }: Props) {
   }, [video.id, push, t]);
 
   useEffect(() => {
-    fetchComments();
-  }, [fetchComments]);
+    let active = true;
+    api<{ items: CommentT[] }>(`/comments?videoId=${video.id}&limit=30`)
+      .then((data) => { if (active) setComments(data.items); })
+      .catch(() => { if (active) push(t('common.error'), 'error'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [video.id, push, t]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
