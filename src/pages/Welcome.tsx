@@ -27,8 +27,8 @@ export default function Welcome() {
       });
       await refresh();
       navigate('/foryou', { replace: true });
-    } catch (err: any) {
-      setError(err?.message || t('errors.generic'));
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : t('errors.generic'));
     } finally {
       setBusy(false);
     }
