@@ -155,7 +155,7 @@ export default function UploadPage() {
         return;
       }
 
-      const videoSign = await signUpload('video', file);
+      const videoSign = await signUpload('video', file, visibility);
       await uploadSigned(videoSign, file, file.type, setProgress);
 
       let posterPath: string | null = null;
