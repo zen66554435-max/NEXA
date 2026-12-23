@@ -137,7 +137,7 @@ export default function UploadPage() {
         await uploadMuxDirect(mux.uploadUrl, file, (ratio) => setProgress(Math.round(ratio * 82)));
 
         const selectedPoster = posterFile || (meta.poster ? new File([meta.poster], 'poster.jpg', { type: 'image/jpeg' }) : null);
-        if (selectedPoster) {
+        if (selectedPoster && visibility === 'public') {
           setProgress(88);
           const posterSign = await signUpload('image', selectedPoster);
           await uploadSigned(posterSign, selectedPoster, selectedPoster.type || 'image/jpeg');
