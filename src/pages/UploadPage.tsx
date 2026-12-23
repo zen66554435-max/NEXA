@@ -482,9 +482,16 @@ export default function UploadPage() {
                 onChange={(e) => setVisibility(e.target.value as Visibility)}
               >
                 <option value="public">{t('common.public')}</option>
-                <option value="followers">{t('common.followersOnly')}</option>
-                <option value="private">{t('common.private')}</option>
+                <option value="followers" disabled={!muxConfigured}>{t('common.followersOnly')}</option>
+                <option value="private" disabled={!muxConfigured}>{t('common.private')}</option>
               </select>
+              {!muxConfigured && (
+                <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
+                  {uiLang === 'ar'
+                    ? 'النشر للمُتابعين أو بشكل خاص يتطلب إعداد Mux بمفاتيح التشغيل الموقّع.'
+                    : 'Followers-only and private publishing requires Mux signed-playback credentials.'}
+                </p>
+              )}
             </div>
 
             <button
