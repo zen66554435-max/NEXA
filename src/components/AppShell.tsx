@@ -34,10 +34,7 @@ function useUnreadCount(enabled: boolean, userId?: string) {
   const location = useLocation();
 
   useEffect(() => {
-    if (!enabled || !userId) {
-      setCount(0);
-      return;
-    }
+    if (!enabled || !userId) return;
     let active = true;
     const load = async () => {
       try {
@@ -65,7 +62,7 @@ function useUnreadCount(enabled: boolean, userId?: string) {
     };
   }, [enabled, userId, location.pathname]);
 
-  return count;
+  return enabled && userId ? count : 0;
 }
 
 export default function AppShell() {
