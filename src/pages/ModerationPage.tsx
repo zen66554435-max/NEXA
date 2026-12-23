@@ -35,11 +35,11 @@ export default function ModerationPage() {
   const [data, setData] = useState<ModData | null>(null);
   const [reports, setReports] = useState<ReportT[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const loading = isModerator && !loaded;
   const [note, setNote] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const isModerator = profile?.role === 'moderator' || profile?.role === 'admin';
+  const loading = isModerator && !loaded;
 
   const load = useCallback(async () => {
     const [mod, rep] = await Promise.all([
