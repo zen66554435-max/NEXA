@@ -39,8 +39,9 @@ The current upload path remains Supabase Storage until the Mux account, webhook 
    - `MUX_TOKEN_ID`
    - `MUX_TOKEN_SECRET`
    - `MUX_WEBHOOK_SECRET`
-4. Configure the Mux webhook to point to the NEXA webhook endpoint once the server integration is enabled.
-5. Test upload, processing, playback, deletion, and webhook signature verification on a Preview deployment before switching any production upload traffic.
+4. Configure the Mux webhook to point to `https://nexa-geneaj.vercel.app/api/mux-webhook` and subscribe to `video.upload.asset_created`, `video.asset.ready`, `video.asset.errored`, and `video.upload.errored`.
+5. Set `NEXA_PUBLIC_URL` and (if using a preview origin) `NEXA_ALLOWED_ORIGINS` to the exact site origins that may request direct uploads.
+6. Test upload, processing, signed playback, poster access, and webhook signature verification on a Preview deployment before switching any production upload traffic.
 
 ## LiveKit setup
 
