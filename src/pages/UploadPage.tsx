@@ -37,7 +37,7 @@ function uploadMuxDirect(uploadUrl: string, file: File, onProgress: (ratio: numb
 }
 
 export default function UploadPage() {
-  const { t } = useI18n();
+  const { t, lang: uiLang } = useI18n();
   const { user } = useAuth();
   const { push } = useToast();
   const navigate = useNavigate();
@@ -62,6 +62,15 @@ export default function UploadPage() {
   const [error, setError] = useState<string | null>(null);
   const [published, setPublished] = useState<FeedVideo | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [muxConfigured, setMuxConfigured] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    api<{ configured: boolean }>('/mux-upload')
+      .then((result) => { if (active) setMuxConfigured(result.configured); })
+      .catch(() => { if (active) setMuxConfigured(false); });
+    return () => { active = false; };
+  }, []);
 
   const reset = useCallback(() => {
     setFile(null);
@@ -120,6 +129,14 @@ export default function UploadPage() {
     let muxVideoId: string | null = null;
     try {
       const muxStatus = await api<{ configured: boolean }>('/mux-upload').catch(() => ({ configured: false }));
+      setMuxConfigured(muxStatus.configured);
+      if (visibility !== 'public' && !muxStatus.configured) {
+        setStage('ready');
+        setError(uiLang === 'ar'
+          ? 'الفيديوهات الخاصة وللمتابعين تتطلب إعداد Mux للتشغيل الآمن. اختر عام أو أكمل إعداد Mux أولاً.'
+          : 'Followers-only and private videos require Mux signed playback. Choose Public or configure Mux first.');
+        return;
+      }
       if (muxStatus.configured) {
         const mux = await api<{ videoId: string; uploadUrl: string }>('/mux-upload', {
           method: 'POST',
