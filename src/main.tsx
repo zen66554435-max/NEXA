@@ -4,10 +4,7 @@ import App from './App';
 import { I18nProvider } from './lib/i18n';
 import { AuthProvider } from './contexts/AuthContext';
 import { ToastProvider } from './components/Toast';
-import { handleGoogleRedirect } from './lib/googleAuth';
 import './index.css';
-
-handleGoogleRedirect();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

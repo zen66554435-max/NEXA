@@ -38,20 +38,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     mounted.current = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!mounted.current) return;
-      setUser(data.session?.user ? { id: data.session.user.id, email: data.session.user.email } : null);
-      refresh();
-    });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!mounted.current) return;
-      setUser(session?.user ? { id: session.user.id, email: session.user.email } : null);
-      if (session) refresh();
-      else {
+      const nextUser = session?.user
+        ? { id: session.user.id, email: session.user.email }
+        : null;
+      setUser(nextUser);
+      if (nextUser) {
+        // Do not call Supabase APIs inside onAuthStateChange; defer until its lock is released.
+        window.setTimeout(() => {
+          if (mounted.current) void refresh();
+        }, 0);
+      } else {
         setProfile(null);
         setLoading(false);
       }
     });
+
     return () => {
       mounted.current = false;
       data.subscription.unsubscribe();
@@ -59,14 +62,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
     setUser(null);
     setProfile(null);
   }, []);
 
   return (
     <AuthContext.Provider
-      value={{ user, profile, loading, needsProfile: !!user && !profile, refresh, signOut }}
+      value={{ user, profile, loading, needsProfile: !!user && !profile?.username, refresh, signOut }}
     >
       {children}
     </AuthContext.Provider>
