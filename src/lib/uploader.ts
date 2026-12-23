@@ -9,7 +9,7 @@ export type SignedUpload = {
   maxBytes: number;
 };
 
-export async function signUpload(kind: 'video' | 'image', file: File): Promise<SignedUpload> {
+export async function signUpload(kind: 'video' | 'image', file: File, visibility?: 'public' | 'followers' | 'private'): Promise<SignedUpload> {
   return api<SignedUpload>('/upload', {
     method: 'POST',
     body: {
@@ -17,6 +17,7 @@ export async function signUpload(kind: 'video' | 'image', file: File): Promise<S
       fileName: file.name,
       contentType: file.type,
       sizeBytes: file.size,
+      ...(kind === 'video' && visibility ? { visibility } : {}),
     },
   });
 }
