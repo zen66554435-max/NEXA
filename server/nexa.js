@@ -68,8 +68,8 @@ export function http(handler) {
         .split('?')[0]
         .replace(/^\/api\/?/, '')
         .split('/')[0];
-      const ageGateExemptRoutes = new Set(['auth', 'profiles', 'age-check']);
-      if (user && (!profile || !profile.age_verified_at) && !ageGateExemptRoutes.has(routeName)) {
+      const ageGateExempt = routeName === 'auth' || routeName === 'age-check' || (routeName === 'profiles' && req.method === 'POST');
+      if (user && (!profile || !profile.age_verified_at) && !ageGateExempt) {
         return res.status(403).json({
           error: 'age_verification_required',
           message: 'Complete the minimum age check to use NEXA.',
