@@ -8,7 +8,7 @@ type Props = {
 };
 
 export default function ProtectedRoute({ children, allowUnprofiled = false }: Props) {
-  const { user, loading, needsProfile } = useAuth();
+  const { user, profile, loading, needsProfile } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -25,6 +25,10 @@ export default function ProtectedRoute({ children, allowUnprofiled = false }: Pr
 
   if (needsProfile && !allowUnprofiled) {
     return <Navigate to="/welcome" replace />;
+  }
+
+  if (profile && !profile.age_verified_at && location.pathname !== '/age-check') {
+    return <Navigate to="/age-check" replace state={{ from: location.pathname }} />;
   }
 
   return <>{children}</>;
