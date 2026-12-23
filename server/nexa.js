@@ -207,7 +207,7 @@ export async function hydrateVideos(videos, userId) {
 
   return Promise.all(visibleVideos.map(async (v) => {
     let videoUrl = v.video_url;
-    let posterUrl = v.poster_url;
+    let posterUrl = v.visibility === 'public' ? v.poster_url : null;
     if (v.provider === 'mux' && v.mux_playback_id) {
       if (v.mux_playback_policy === 'signed') {
         const [videoToken, imageToken] = await Promise.all([
