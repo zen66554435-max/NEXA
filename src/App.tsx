@@ -11,6 +11,7 @@ import StudioPage from './pages/StudioPage';
 import ProfilePage from './pages/ProfilePage';
 import SettingsPage from './pages/SettingsPage';
 import NotificationsPage from './pages/NotificationsPage';
+import MessagesPage from './pages/MessagesPage';
 import SearchPage from './pages/SearchPage';
 import ModerationPage from './pages/ModerationPage';
 import VideoDetailPage from './pages/VideoDetailPage';
@@ -76,6 +77,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <NotificationsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/messages"
+            element={
+              <ProtectedRoute>
+                <MessagesPage />
               </ProtectedRoute>
             }
           />
