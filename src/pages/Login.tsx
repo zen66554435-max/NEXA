@@ -76,8 +76,8 @@ export default function Login() {
         const result = await api<{ profile: { username?: string | null } | null }>('/auth');
         navigate(result.profile?.username ? from : '/welcome', { replace: true });
       }
-    } catch (err: any) {
-      const message = String(err?.message || '');
+    } catch (err: unknown) {
+      const message = String(err instanceof Error ? err.message : '');
       if (/invalid login credentials/i.test(message)) {
         setError(isArabic ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' : 'Email or password is incorrect.');
       } else if (/email not confirmed/i.test(message)) {
@@ -96,8 +96,8 @@ export default function Login() {
     setGoogleBusy(true);
     try {
       await signInWithGoogle();
-    } catch (err: any) {
-      const message = String(err?.message || '');
+    } catch (err: unknown) {
+      const message = String(err instanceof Error ? err.message : '');
       if (/provider.*(not enabled|disabled)|unsupported provider/i.test(message)) {
         setError(
           isArabic
