@@ -44,6 +44,20 @@ export default http(async (req, res, ctx) => {
   if (!ctx.profile) throw httpError(403, 'profile_missing', 'Create your profile before uploading.');
 
   const body = req.body || {};
+  if (body.action === 'failed') {
+    const videoId = String(body.videoId || '');
+    const reason = cleanText(body.reason || 'Upload failed', 500);
+    const { data: video, error: lookupError } = await ctx.service
+      .from('videos').select('id,owner_id,provider').eq('id', videoId).maybeSingle();
+    if (lookupError) throw lookupError;
+    if (!video || video.owner_id !== ctx.user.id || video.provider !== 'mux') {
+      throw httpError(404, 'video_not_found', 'Video not found.');
+    }
+    await ctx.service.from('videos').update({ status: 'failed', fail_reason: reason })
+      .eq('id', videoId).eq('owner_id', ctx.user.id);
+    return res.status(200).json({ ok: true });
+  }
+
   if (body.action === 'poster') {
     const videoId = String(body.videoId || '');
     const posterPath = String(body.posterPath || '');
