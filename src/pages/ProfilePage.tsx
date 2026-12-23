@@ -85,7 +85,7 @@ export default function ProfilePage() {
       .catch(() => { if (active) setVideos([]); })
       .finally(() => { if (active) setLoadedVideosKey(videosKey); });
     return () => { active = false; };
-  }, [data?.profile.id, tab]);
+  }, [data?.profile.id, tab, videosKey]);
 
   const toggleFollow = async () => {
     if (!data) return;
