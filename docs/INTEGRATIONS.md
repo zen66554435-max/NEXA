@@ -53,7 +53,7 @@ The current upload path remains Supabase Storage until the Mux account, webhook 
 4. Never send `LIVEKIT_API_SECRET` to the browser. The server must mint short-lived participant tokens with explicit room grants.
 5. Configure allowed origins and test host, viewer, guest, mute, remove, and room-close flows on Preview.
 
-The LiveKit Build plan includes 5,000 WebRTC participant minutes/month, up to 100 concurrent participants, and 50 GB downstream transfer. Build allowances are hard caps; when a quota is exhausted, new requests can fail until the monthly reset. The Ship plan includes 150,000 participant minutes, with usage-based billing beyond the included allowance. Check the current plan limits before opening public broadcasts.
+The LiveKit Build plan includes 5,000 WebRTC participant minutes/month, up to 100 concurrent participants, and 50 GB downstream transfer. Build allowances are hard caps; when a quota is exhausted, new requests can fail until the monthly reset. Paid plans have larger included allowances and usage-based billing; verify the current pricing page before opening public broadcasts.
 
 ## Supabase security follow-up
 
