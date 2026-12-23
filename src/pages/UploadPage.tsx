@@ -42,6 +42,7 @@ export default function UploadPage() {
   const { push } = useToast();
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const posterInputRef = useRef<HTMLInputElement | null>(null);
   const draftKey = 'nexa-upload-draft:' + (user?.id || 'guest');
   const [draft] = useState(() => {
@@ -377,6 +378,25 @@ export default function UploadPage() {
                   </button>
                 </>
               )}
+              <button
+                type="button"
+                onClick={() => cameraInputRef.current?.click()}
+                className="btn btn-ghost mt-2 px-4 py-2 text-xs"
+              >
+                {t('upload.recordVideo')}
+              </button>
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="video/*"
+                capture="environment"
+                className="hidden"
+                onChange={(event) => {
+                  const selected = event.target.files?.[0];
+                  if (selected) handleFile(selected);
+                  event.target.value = '';
+                }}
+              />
               <input
                 ref={inputRef}
                 type="file"
