@@ -29,6 +29,9 @@ export default defineConfig(async ({ mode }) => {
         output: {
           manualChunks(id: string) {
             if (!id.includes('/node_modules/')) return;
+            if (id.includes('/@livekit/components-react/')) return 'livekit-components';
+            if (id.includes('/@livekit/components-styles/')) return 'livekit-styles';
+            if (id.includes('/livekit-client/')) return 'livekit-client';
             if (id.includes('/@supabase/')) return 'supabase-vendor';
             if (id.includes('/motion/')) return 'motion-vendor';
             if (id.includes('/@radix-ui/') || id.includes('/embla-carousel')) return 'ui-vendor';
