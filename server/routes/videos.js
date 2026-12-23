@@ -11,6 +11,7 @@ import {
   bump,
   mediaPublicUrl,
   removeVideo,
+  requireVideoAccess,
 } from '../server/nexa.js';
 
 const VISIBILITIES = ['public', 'followers', 'private'];
