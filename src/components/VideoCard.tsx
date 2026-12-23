@@ -129,8 +129,8 @@ function VideoCard({ video, active, muted, onComments, onMutate, onRequestAuth }
         await copyText(url);
         push(t('common.copied'), 'success');
       }
-    } catch (err: any) {
-      if (err?.name !== 'AbortError') push(t('common.error'), 'error');
+    } catch (err: unknown) {
+      if (!(err instanceof Error && err.name === 'AbortError')) push(t('common.error'), 'error');
       return;
     }
     api('/share', { method: 'POST', body: { videoId: video.id } }).catch(() => undefined);
