@@ -24,5 +24,20 @@ export default defineConfig(async ({ mode }) => {
     server: { host: true, allowedHosts: true as const },
     envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
     define: processEnvDefines,
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('/node_modules/')) return;
+            if (id.includes('/@supabase/')) return 'supabase-vendor';
+            if (id.includes('/motion/')) return 'motion-vendor';
+            if (id.includes('/@radix-ui/') || id.includes('/embla-carousel')) return 'ui-vendor';
+            if (id.includes('/lucide-react/')) return 'icons-vendor';
+            if (id.includes('/react-router')) return 'router-vendor';
+            if (id.includes('/react-dom/') || id.includes('/react/')) return 'react-vendor';
+          },
+        },
+      },
+    },
   };
 })
