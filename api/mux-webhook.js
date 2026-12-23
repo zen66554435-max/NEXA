@@ -52,11 +52,6 @@ export default async function handler(req, res) {
         .eq('id', videoId)
         .eq('provider', 'mux');
     } else if (event.type === 'video.asset.ready') {
-      const { data: current } = await service.from('videos')
-        .select('id,owner_id,status')
-        .eq('id', videoId)
-        .eq('provider', 'mux')
-        .maybeSingle();
       const playback = (data.playback_ids || []).find((item) => item.policy === 'signed') || (data.playback_ids || [])[0];
       const videoTrack = (data.tracks || []).find((track) => track.type === 'video');
       const { data: updated } = await service.from('videos')
