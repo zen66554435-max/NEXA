@@ -30,8 +30,8 @@ export default function FollowButton({ userId, initialFollowing = false, onChang
       });
       setFollowing(next.following);
       onChange?.(next.following);
-    } catch (err: any) {
-      push(err?.message || t('common.error'), 'error');
+    } catch (err: unknown) {
+      push(err instanceof Error ? err.message : t('common.error'), 'error');
     } finally {
       setBusy(false);
     }
