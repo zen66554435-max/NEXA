@@ -143,6 +143,16 @@ export default function UploadPage() {
 
   const hashtags = caption.match(/#[\p{L}\p{N}_]+/gu) || [];
 
+  useEffect(() => {
+    if (stage === 'done' || stage === 'uploading' || stage === 'processing') return;
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({ caption, lang, visibility, updatedAt: Date.now() }));
+    } catch {
+      // Drafts are best-effort when browser storage is unavailable.
+    }
+  }, [draftKey, caption, lang, visibility, stage]);
+
+
   return (
     <div className="mx-auto max-w-3xl px-4 pb-20 pt-5 lg:pb-10">
       <h1 className="text-xl font-bold sm:text-2xl">{t('upload.title')}</h1>
