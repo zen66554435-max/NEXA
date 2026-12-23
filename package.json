@@ -20,7 +20,11 @@
     "tailwindcss": "^4.2.1",
     "motion": "12.23.24",
     "@radix-ui/react-tabs": "1.1.13",
-    "embla-carousel-react": "8.6.0"
+    "embla-carousel-react": "8.6.0",
+    "@livekit/components-react": "2.9.26",
+    "@livekit/components-styles": "1.2.0",
+    "livekit-client": "2.26.3",
+    "livekit-server-sdk": "2.21.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
