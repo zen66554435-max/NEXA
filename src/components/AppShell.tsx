@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   Bell,
   House,
-  Inbox,
   MessageCircle,
   UserRound,
   Clapperboard,
