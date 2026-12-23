@@ -66,13 +66,14 @@ export default http(async (req, res, ctx) => {
     }
     const { data: video, error: lookupError } = await ctx.service
       .from('videos')
-      .select('id,owner_id,provider')
+      .select('id,owner_id,provider,visibility')
       .eq('id', videoId)
       .maybeSingle();
     if (lookupError) throw lookupError;
     if (!video || video.owner_id !== ctx.user.id || video.provider !== 'mux') {
       throw httpError(404, 'video_not_found', 'Video not found.');
     }
+    if (video.visibility !== 'public') return res.status(200).json({ ok: true, skipped: true });
     const { error } = await ctx.service.from('videos')
       .update({ poster_path: posterPath, poster_url: mediaPublicUrl(posterPath) })
       .eq('id', videoId)
