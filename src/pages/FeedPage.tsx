@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import * as Tabs from '@radix-ui/react-tabs';
+import useEmblaCarousel from 'embla-carousel-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Search, Radio, Users, Sparkles } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
 import { api } from '../lib/api';
@@ -10,9 +13,33 @@ import FollowButton from '../components/FollowButton';
 
 type Props = { mode: 'foryou' | 'following' | 'suggested' | 'new' };
 
+const FEED_MODES = ['suggested', 'following', 'foryou'] as const;
+type FeedMode = (typeof FEED_MODES)[number];
+
+const PATH_BY_MODE: Record<FeedMode, string> = {
+  suggested: '/suggested',
+  following: '/following',
+  foryou: '/foryou',
+};
+
+function normalizeMode(mode: Props['mode']): FeedMode {
+  return mode === 'new' ? 'foryou' : mode;
+}
+
 export default function FeedPage({ mode }: Props) {
   const { t } = useI18n();
+  const navigate = useNavigate();
+  const reduceMotion = useReducedMotion();
+  const activeMode = normalizeMode(mode);
+  const activeIndex = FEED_MODES.indexOf(activeMode);
   const [suggested, setSuggested] = useState<CreatorSuggestion[]>([]);
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    axis: 'x',
+    direction: 'rtl',
+    align: 'start',
+    containScroll: false,
+    duration: reduceMotion ? 0 : 24,
+  });
 
   useEffect(() => {
     if (mode !== 'following') return;
@@ -20,6 +47,23 @@ export default function FeedPage({ mode }: Props) {
       .then((d) => setSuggested(d.creators || []))
       .catch(() => undefined);
   }, [mode]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    emblaApi.scrollTo(activeIndex, reduceMotion ? true : false);
+  }, [emblaApi, activeIndex, reduceMotion]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    const onSelect = () => {
+      const nextMode = FEED_MODES[emblaApi.selectedScrollSnap()];
+      if (nextMode && nextMode !== activeMode) navigate(PATH_BY_MODE[nextMode]);
+    };
+    emblaApi.on('select', onSelect);
+    return () => {
+      emblaApi.off('select', onSelect);
+    };
+  }, [emblaApi, activeMode, navigate]);
 
   const emptyState =
     mode === 'following' ? (
@@ -60,29 +104,55 @@ export default function FeedPage({ mode }: Props) {
       </div>
     );
 
+  const onTabChange = (value: string) => {
+    if (value === 'suggested' || value === 'following' || value === 'foryou') {
+      navigate(PATH_BY_MODE[value]);
+    }
+  };
+
   return (
-    <div className="relative h-[calc(100dvh-64px-env(safe-area-inset-bottom))] overscroll-none bg-black lg:h-dvh">
-      <VideoFeed mode={mode} emptyState={emptyState} className="h-full" />
+    <div className="relative h-[calc(100dvh-64px-env(safe-area-inset-bottom))] overflow-hidden overscroll-none bg-black lg:h-dvh">
+      <div className="absolute inset-0" ref={emblaRef}>
+        <div className="flex h-full touch-pan-y">
+          {FEED_MODES.map((feedMode, index) => (
+            <section key={feedMode} className="h-full min-w-0 flex-[0_0_100%]" aria-label={feedMode}>
+              {index === activeIndex ? (
+                <VideoFeed mode={feedMode} emptyState={emptyState} className="h-full" />
+              ) : (
+                <div className="h-full w-full bg-black" aria-hidden="true" />
+              )}
+            </section>
+          ))}
+        </div>
+      </div>
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-black/65 via-black/20 to-transparent pt-[calc(env(safe-area-inset-top)+8px)]">
         <div className="relative flex h-12 items-center justify-center px-14">
           <Link to="/search" aria-label={t('nav.search')} className="pointer-events-auto absolute left-3 top-1/2 -translate-y-1/2 rounded-full p-2 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,.9)]">
             <Search className="size-6" />
           </Link>
-          <div className="pointer-events-auto flex h-full items-center gap-5" dir="rtl">
-            <NavLink to="/suggested" className={({isActive}) => `relative flex h-full items-center text-sm font-semibold drop-shadow-[0_1px_2px_rgba(0,0,0,.9)] ${isActive ? 'text-white' : 'text-white/70'}`}>
-              المجتمع
-              {mode === 'suggested' && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-white" />}
-            </NavLink>
-            <NavLink to="/following" className={({isActive}) => `relative flex h-full items-center text-sm font-semibold drop-shadow-[0_1px_2px_rgba(0,0,0,.9)] ${isActive ? 'text-white' : 'text-white/70'}`}>
-              أتابعه
-              {mode === 'following' && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-white" />}
-            </NavLink>
-            <NavLink to="/foryou" end className={({isActive}) => `relative flex h-full items-center text-sm font-bold drop-shadow-[0_1px_2px_rgba(0,0,0,.9)] ${isActive ? 'text-white' : 'text-white/70'}`}>
-              لك
-              {mode === 'foryou' && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-white" />}
-            </NavLink>
-          </div>
+          <Tabs.Root value={activeMode} onValueChange={onTabChange} dir="rtl" className="pointer-events-auto h-full">
+            <Tabs.List aria-label="اختيار موجز الفيديو" className="flex h-full items-stretch gap-5">
+              <Tabs.Trigger value="suggested" className="relative flex h-full items-center text-sm font-semibold text-white/70 outline-none data-[state=active]:font-bold data-[state=active]:text-white">
+                المجتمع
+                {activeMode === 'suggested' && (
+                  <motion.span layoutId="nexa-feed-tab-indicator" className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-white" transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 38 }} />
+                )}
+              </Tabs.Trigger>
+              <Tabs.Trigger value="following" className="relative flex h-full items-center text-sm font-semibold text-white/70 outline-none data-[state=active]:font-bold data-[state=active]:text-white">
+                أتابعه
+                {activeMode === 'following' && (
+                  <motion.span layoutId="nexa-feed-tab-indicator" className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-white" transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 38 }} />
+                )}
+              </Tabs.Trigger>
+              <Tabs.Trigger value="foryou" className="relative flex h-full items-center text-sm font-semibold text-white/70 outline-none data-[state=active]:font-bold data-[state=active]:text-white">
+                لك
+                {activeMode === 'foryou' && (
+                  <motion.span layoutId="nexa-feed-tab-indicator" className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-white" transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 38 }} />
+                )}
+              </Tabs.Trigger>
+            </Tabs.List>
+          </Tabs.Root>
           <Link to="/studio" aria-label="LIVE" className="pointer-events-auto absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-md px-1.5 py-1 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,.9)]">
             <Radio className="size-5" />
             <span className="text-[10px] font-extrabold tracking-wide">LIVE</span>
