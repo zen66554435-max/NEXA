@@ -17,7 +17,7 @@ export default http(async (req, res, ctx) => {
 
   await requireVideoAccess(ctx.service, videoId, ctx.user);
 
-  const { error } = await ctx.supa.from('video_watch_events').insert({
+  const { error } = await ctx.service.from('video_watch_events').insert({
     user_id: ctx.user.id,
     video_id: video.id,
     event_type: eventType,
