@@ -74,7 +74,7 @@ export default http(async (req, res, ctx) => {
     const rows = data || [];
     const reporterIds = [...new Set(rows.map((r) => r.reporter_id))];
     const videoIds = [...new Set(rows.filter((r) => r.target_type === 'video').map((r) => r.target_id))];
-    commentIds = [...new Set(rows.filter((r) => r.target_type === 'comment').map((r) => r.target_id))];
+    const commentIds = [...new Set(rows.filter((r) => r.target_type === 'comment').map((r) => r.target_id))];
     const userIds = [...new Set(rows.filter((r) => r.target_type === 'user').map((r) => r.target_id))];
 
     const [reporters, videos, comments, users] = await Promise.all([
