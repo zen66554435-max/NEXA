@@ -255,6 +255,43 @@ export async function hydrateVideos(videos, userId) {
   }));
 }
 
+export async function requireVideoAccess(serviceClient, videoId, user) {
+  const { data: video, error } = await serviceClient
+    .from('videos')
+    .select('id, owner_id, status, visibility')
+    .eq('id', videoId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!video || video.status !== 'ready') {
+    throw httpError(404, 'video_not_found', 'Video not found.');
+  }
+
+  if (user?.id && video.owner_id === user.id) return video;
+
+  const blocked = await blockedIdsFor(user?.id);
+  if (blocked.has(video.owner_id)) {
+    throw httpError(404, 'video_not_found', 'Video not found.');
+  }
+
+  const visibility = video.visibility || 'public';
+  if (visibility === 'private') {
+    throw httpError(403, 'video_private', 'This video is private.');
+  }
+  if (visibility === 'followers') {
+    if (!user?.id) throw httpError(403, 'followers_only', 'Sign in and follow this creator to watch.');
+    const { data: follow, error: followError } = await serviceClient
+      .from('follows')
+      .select('id')
+      .eq('follower_id', user.id)
+      .eq('followee_id', video.owner_id)
+      .maybeSingle();
+    if (followError) throw followError;
+    if (!follow) throw httpError(403, 'followers_only', 'Follow this creator to watch.');
+  }
+
+  return video;
+}
+
 export async function blockedIdsFor(userId) {
   if (!userId) return new Set();
   const [a, b] = await Promise.all([
