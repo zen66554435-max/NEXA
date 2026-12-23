@@ -21,7 +21,7 @@ export default http(async (req, res, ctx) => {
   ]);
   if (b1.data || b2.data) throw httpError(403, 'blocked', 'You cannot follow this account.');
 
-  const { data: existing } = await ctx.supa
+  const { data: existing } = await ctx.service
     .from('follows')
     .select('id')
     .eq('follower_id', ctx.user.id)
@@ -29,14 +29,14 @@ export default http(async (req, res, ctx) => {
     .maybeSingle();
 
   if (existing) {
-    const { error } = await ctx.supa.from('follows').delete().eq('id', existing.id);
+    const { error } = await ctx.service.from('follows').delete().eq('id', existing.id);
     if (error) throw error;
     await bump('profiles', ctx.user.id, 'following_count', -1);
     await bump('profiles', userId, 'follower_count', -1);
     return res.status(200).json({ following: false, followerCount: await countOf(userId, 'follower_count') });
   }
 
-  const { error } = await ctx.supa
+  const { error } = await ctx.service
     .from('follows')
     .insert({ follower_id: ctx.user.id, followee_id: userId });
   if (error) throw error;
