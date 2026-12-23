@@ -92,6 +92,14 @@ export default function App() {
             }
           />
           <Route
+            path="/age-check"
+            element={
+              <ProtectedRoute>
+                <AgeCheckPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/live"
             element={
               <ProtectedRoute>
