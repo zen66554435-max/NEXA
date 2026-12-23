@@ -1,4 +1,4 @@
-import { http, need, httpError, bump } from '../server/nexa.js';
+import { http, need, httpError, bump, requireVideoAccess } from '../server/nexa.js';
 
 export default http(async (req, res, ctx) => {
   if (req.method !== 'POST') {
@@ -10,12 +10,13 @@ export default http(async (req, res, ctx) => {
 
   const { data: comment } = await ctx.service
     .from('comments')
-    .select('id, removed')
+    .select('id, video_id, removed')
     .eq('id', commentId)
     .maybeSingle();
   if (!comment || comment.removed) throw httpError(404, 'comment_not_found', 'Comment not found.');
+  await requireVideoAccess(ctx.service, comment.video_id, ctx.user);
 
-  const { data: existing } = await ctx.supa
+  const { data: existing } = await ctx.service
     .from('comment_likes')
     .select('id')
     .eq('user_id', ctx.user.id)
@@ -23,11 +24,11 @@ export default http(async (req, res, ctx) => {
     .maybeSingle();
 
   if (existing) {
-    const { error } = await ctx.supa.from('comment_likes').delete().eq('id', existing.id);
+    const { error } = await ctx.service.from('comment_likes').delete().eq('id', existing.id);
     if (error) throw error;
     await bump('comments', commentId, 'likes_count', -1);
   } else {
-    const { error } = await ctx.supa
+    const { error } = await ctx.service
       .from('comment_likes')
       .insert({ user_id: ctx.user.id, comment_id: commentId });
     if (error) throw error;
