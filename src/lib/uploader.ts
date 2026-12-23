@@ -10,7 +10,7 @@ export type SignedUpload = {
 };
 
 export async function signUpload(kind: 'video' | 'image', file: File): Promise<SignedUpload> {
-  return api<SignedUpload>('/api/upload', {
+  return api<SignedUpload>('/upload', {
     method: 'POST',
     body: {
       kind,
@@ -41,9 +41,10 @@ export async function uploadSigned(
   if (error) throw new Error(error.message);
   onProgress?.(100);
 }
+
 export function putWithProgress(url: string, file: Blob, contentType: string, onProgress?: (pct: number) => void): Promise<void> {
   return new Promise((resolve, reject) => {
- const xhr = new XMLHttpRequest();
+    const xhr = new XMLHttpRequest();
     xhr.open('PUT', url, true);
     xhr.setRequestHeader('Content-Type', contentType || 'application/octet-stream');
     xhr.setRequestHeader('Cache-Control', 'max-age=3600');
