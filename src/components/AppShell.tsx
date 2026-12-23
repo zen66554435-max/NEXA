@@ -66,7 +66,7 @@ function useUnreadCount(enabled: boolean, userId?: string) {
 }
 
 export default function AppShell() {
-  const { t } = useI18n();
+  const { t, dir } = useI18n();
   const { user, profile, signOut } = useAuth();
   const location = useLocation();
   const unread = useUnreadCount(!!user, user?.id);
@@ -82,7 +82,7 @@ export default function AppShell() {
     { to: '/foryou', label: t('nav.forYou'), icon: Sparkles, end: true },
     { to: '/following', label: t('nav.following'), icon: Users, end: true },
     { to: '/search', label: t('nav.search'), icon: Search, end: true },
-    { to: '/messages', label: 'Messages', icon: MessageCircle, end: true },
+    { to: '/messages', label: t('nav.messages'), icon: MessageCircle, end: true },
     { to: '/studio', label: t('nav.studio'), icon: Clapperboard, end: true },
     ...(isModerator ? [{ to: '/moderation', label: t('nav.moderation'), icon: ShieldCheck, end: true }] : []),
     { to: '/settings', label: t('nav.settings'), icon: Settings, end: true },
@@ -229,14 +229,14 @@ export default function AppShell() {
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.06] bg-black pb-[env(safe-area-inset-bottom)] lg:hidden">
-        <div className="grid h-16 grid-cols-5" dir="rtl">
+        <div className="grid h-16 grid-cols-5" dir={dir}>
           <NavLink to="/foryou" end className={tabClass}>
             <House className="size-[21px]" />
-            <span className="text-[10px] font-medium">الصفحة الرئيسية</span>
+            <span className="text-[10px] font-medium">{t("nav.home")}</span>
           </NavLink>
           <NavLink to="/following" end className={tabClass}>
             <Users className="size-[21px]" />
-            <span className="text-[10px] font-medium">الأصدقاء</span>
+            <span className="text-[10px] font-medium">{t("nav.following")}</span>
           </NavLink>
           <NavLink to="/upload" aria-label="إنشاء فيديو" className="flex flex-col items-center justify-center">
             <span className="flex h-[29px] w-[43px] items-center justify-center rounded-[9px] border-x-[4px] border-x-[#25f4ee] bg-white shadow-[3px_0_0_#fe2c55]">
@@ -245,12 +245,12 @@ export default function AppShell() {
           </NavLink>
           <NavLink to="/messages" className={`${tabClass} relative`}>
             <Inbox className="size-[21px]" />
-            <span className="text-[10px] font-medium">صندوق الوارد</span>
+            <span className="text-[10px] font-medium">{t("nav.messages")}</span>
             {unread > 0 && <span className="absolute end-5 top-1 size-2 rounded-full bg-[#fe2c55]" />}
           </NavLink>
           <NavLink to={user && profile ? `/profile/${profile.username}` : '/login'} className={tabClass}>
             {user && profile ? <Avatar src={profile.avatar_url} name={profile.display_name} size={22} className="ring-0" /> : <UserRound className="size-[21px]" />}
-            <span className="text-[10px] font-medium">الملف الشخصي</span>
+            <span className="text-[10px] font-medium">{t("nav.profile")}</span>
           </NavLink>
         </div>
       </nav>
