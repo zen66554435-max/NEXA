@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { startTransition, useEffect, useRef, useState } from 'react';
 import { Loader2, LogOut, ShieldBan, Camera } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
 import { useAuth } from '../contexts/AuthContext';
@@ -37,13 +37,13 @@ export default function SettingsPage() {
 
   useEffect(() => {
     if (profile) {
-      setForm({
+      startTransition(() => setForm({
         display_name: profile.display_name || '',
         username: profile.username || '',
         bio: profile.bio || '',
         website: profile.website || '',
         preferred_lang: (profile.preferred_lang as Lang) || 'ar',
-      });
+      }));
     }
   }, [profile]);
 
