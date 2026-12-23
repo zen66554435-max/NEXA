@@ -30,9 +30,9 @@ export function httpError(status, code, message) {
 }
 
 /**
- * Every route is wrapped with this handler. It resolves the caller from the
- * Supabase JWT and builds a second PostgREST client bound to that token so the
- * database's Row Level Security policies apply to user-initiated writes.
+ * Every route resolves the caller from the Supabase JWT. Server-side mutations
+ * use the service client only after route-level identity, ownership, visibility,
+ * and moderation checks; browser clients retain RLS-protected read access.
  */
 export function http(handler) {
   return async function nexaRoute(req, res) {
