@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+/* NEXA design tokens — original palette preserved. */
+:root {
+  color-scheme: dark;
+  --nexa-bg: #07060a;
+  --nexa-surface-1: #0b0a10;
+  --nexa-surface-2: #12101a;
+  --nexa-surface-3: #191623;
+  --nexa-border: rgba(255, 255, 255, 0.09);
+  --nexa-text: #f4f4f5;
+  --nexa-muted: #a1a1aa;
+  --nexa-pink: #f0257c;
+  --nexa-violet: #8b3fe8;
+  --nexa-amber: #ff8a3d;
+  --nexa-gold: #e4c286;
+  --nexa-gradient: linear-gradient(100deg, var(--nexa-pink), var(--nexa-violet) 55%, var(--nexa-amber));
+}
+
 @theme {
   --color-ink-950: #07060a;
   --color-ink-900: #0b0a10;
@@ -188,5 +205,19 @@
   &::-webkit-scrollbar-thumb {
     background: rgba(255, 255, 255, 0.16);
     border-radius: 999px;
+  }
+}
+
+
+/* Respect the operating system's reduced-motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }
