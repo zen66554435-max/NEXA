@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, CheckCheck, Heart, MessageCircle, Reply, UserPlus } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
@@ -26,20 +26,16 @@ export default function NotificationsPage() {
   const [items, setItems] = useState<NotificationT[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    try {
-      const data = await api<{ items: NotificationT[] }>('/notifications?limit=50');
-      setItems(data.items || []);
-    } catch (err: any) {
-      push(err?.message || t('common.error'), 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [push, t]);
-
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    api<{ items: NotificationT[] }>('/notifications?limit=50')
+      .then((data) => { if (active) setItems(data.items || []); })
+      .catch((err: unknown) => {
+        if (active) push(err instanceof Error ? err.message : t('common.error'), 'error');
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [push, t]);
 
   const markAll = async () => {
     try {
@@ -110,7 +106,7 @@ export default function NotificationsPage() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm leading-snug text-zinc-200">
                     <span className="font-semibold text-white">{n.actor?.display_name || t('notifications.system')}</span>{' '}
-                    {t(`notifications.${n.type}` as any)}
+                    {t(`notifications.${n.type}` as Parameters<typeof t>[0])}
                   </p>
                   {n.comment_body && (
                     <p className="mt-0.5 truncate text-xs text-zinc-500">{n.comment_body}</p>
