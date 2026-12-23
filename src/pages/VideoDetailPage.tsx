@@ -32,7 +32,7 @@ export default function VideoDetailPage() {
   const [loadedId, setLoadedId] = useState<string | null>(null);
   const [loadResult, setLoadResult] = useState<{ id: string; error: string | null } | null>(null);
   const loading = loadedId !== id;
-  const error = loadResult?.id === id ? loadResult.error : null;
+  const error = loadResult && loadResult.id === id ? loadResult.error : null;
   const [muted, setMuted] = useState(true);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [authPrompt, setAuthPrompt] = useState(false);
@@ -63,9 +63,10 @@ export default function VideoDetailPage() {
     return () => { active = false; };
   }, [id, t]);
 
+  const videoId = video?.id;
   useEffect(() => {
-    if (video) api('/view', { method: 'POST', body: { videoId: video.id } }).catch(() => undefined);
-  }, [video?.id]);
+    if (videoId) api('/view', { method: 'POST', body: { videoId } }).catch(() => undefined);
+  }, [videoId]);
 
   const react = async (kind: 'like' | 'save') => {
     if (!user) return setAuthPrompt(true);
