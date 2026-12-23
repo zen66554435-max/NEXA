@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft,
   Clapperboard,
   Languages,
   Play,
@@ -190,8 +189,8 @@ export default function Landing() {
               <div className="gold-hairline mb-4 flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-white/[0.06] to-transparent">
                 <f.icon className="size-5 text-gold-300" />
               </div>
-              <h3 className="text-base font-semibold">{t(f.title as any)}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-400">{t(f.desc as any)}</p>
+              <h3 className="text-base font-semibold">{t(f.title as Parameters<typeof t>[0])}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-400">{t(f.desc as Parameters<typeof t>[0])}</p>
             </div>
           ))}
         </div>
@@ -206,8 +205,8 @@ export default function Landing() {
                 <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-gradient-to-br from-brand-pink via-brand-violet to-brand-amber text-lg font-bold text-white shadow-lg">
                   {i + 1}
                 </span>
-                <h3 className="mt-4 text-base font-semibold">{t(s.title as any)}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-400">{t(s.desc as any)}</p>
+                <h3 className="mt-4 text-base font-semibold">{t(s.title as Parameters<typeof t>[0])}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-400">{t(s.desc as Parameters<typeof t>[0])}</p>
               </div>
             ))}
           </div>
