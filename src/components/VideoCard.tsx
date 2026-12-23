@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, Heart, MessageCircle, Music2, Play, Share2 } from 'lucide-react';
 import type { FeedVideo } from '../lib/types';
@@ -33,8 +33,8 @@ function VideoCard({ video, active, muted, onComments, onMutate, onRequestAuth }
   const completionSentRef = useRef(false);
   const hasPlayedRef = useRef(false);
 
-  const recordWatch = (eventType: 'progress' | 'complete' | 'replay' | 'skip', watchedMs: number) => {
-    if (!user || !active) return;
+  const recordWatch = useCallback((eventType: 'progress' | 'complete' | 'replay' | 'skip', watchedMs: number) => {
+    if (!user) return;
     api('/watch', {
       method: 'POST',
       body: {
@@ -44,7 +44,7 @@ function VideoCard({ video, active, muted, onComments, onMutate, onRequestAuth }
         durationMs: Math.max(0, Math.round((video.duration_sec || 0) * 1000)),
       },
     }).catch(() => undefined);
-  };
+  }, [user, video.id, video.duration_sec]);
 
   useEffect(() => {
     const el = videoRef.current;
@@ -62,7 +62,7 @@ function VideoCard({ video, active, muted, onComments, onMutate, onRequestAuth }
       recordWatch('skip', watchedMsRef.current);
       watchedMsRef.current = 0;
     }
-  }, [active, video.id]);
+  }, [active, video.id, recordWatch]);
 
   useEffect(() => {
     const el = videoRef.current;
