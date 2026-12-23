@@ -18,6 +18,24 @@ const STEPS = [
   { key: 'publish', label: 'upload.stepPublish' },
 ] as const;
 
+function uploadMuxDirect(uploadUrl: string, file: File, onProgress: (ratio: number) => void) {
+  return new Promise<void>((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open('PUT', uploadUrl);
+    request.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress(event.loaded / event.total);
+    };
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300) resolve();
+      else reject(new Error('Mux upload failed with status ' + request.status));
+    };
+    request.onerror = () => reject(new Error('Network error while uploading to Mux.'));
+    request.onabort = () => reject(new Error('Mux upload was interrupted.'));
+    request.send(file);
+  });
+}
+
 export default function UploadPage() {
   const { t } = useI18n();
   const { user } = useAuth();
@@ -98,7 +116,45 @@ export default function UploadPage() {
     setStage('uploading');
     setProgress(0);
     setError(null);
+    let muxVideoId: string | null = null;
     try {
+      const muxStatus = await api<{ configured: boolean }>('/mux-upload').catch(() => ({ configured: false }));
+      if (muxStatus.configured) {
+        const mux = await api<{ videoId: string; uploadUrl: string }>('/mux-upload', {
+          method: 'POST',
+          body: {
+            caption,
+            lang,
+            visibility,
+            duration_sec: Math.round(meta.duration * 10) / 10,
+            width: meta.width,
+            height: meta.height,
+            size_bytes: file.size,
+          },
+        });
+        muxVideoId = mux.videoId;
+        await uploadMuxDirect(mux.uploadUrl, file, (ratio) => setProgress(Math.round(ratio * 82)));
+
+        const selectedPoster = posterFile || (meta.poster ? new File([meta.poster], 'poster.jpg', { type: 'image/jpeg' }) : null);
+        if (selectedPoster) {
+          setProgress(88);
+          const posterSign = await signUpload('image', selectedPoster);
+          await uploadSigned(posterSign, selectedPoster, selectedPoster.type || 'image/jpeg');
+          await api('/mux-upload', {
+            method: 'POST',
+            body: { action: 'poster', videoId: mux.videoId, posterPath: posterSign.path },
+          });
+        }
+
+        setProgress(100);
+        setStage('processing');
+        setPublished({ id: mux.videoId, status: 'processing', poster_url: posterUrl } as FeedVideo);
+        setStage('done');
+        try { localStorage.removeItem(draftKey); } catch { /* storage may be unavailable */ }
+        push(t('upload.processingQueued'), 'success');
+        return;
+      }
+
       const videoSign = await signUpload('video', file);
       await uploadSigned(videoSign, file, file.type, setProgress);
 
@@ -136,6 +192,12 @@ export default function UploadPage() {
       try { localStorage.removeItem(draftKey); } catch { /* storage may be unavailable */ }
       push(t('upload.published'), 'success');
     } catch (err: unknown) {
+      if (muxVideoId) {
+        await api('/mux-upload', {
+          method: 'POST',
+          body: { action: 'failed', videoId: muxVideoId, reason: err instanceof Error ? err.message : 'Upload failed' },
+        }).catch(() => undefined);
+      }
       setStage('ready');
       setError(err instanceof Error ? err.message : t('upload.uploadFailed'));
     }
@@ -191,8 +253,8 @@ export default function UploadPage() {
           <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-500/15">
             <Check className="size-7 text-emerald-300" />
           </div>
-          <h2 className="mt-4 text-xl font-bold">{t('upload.successTitle')}</h2>
-          <p className="mt-2 text-sm text-zinc-400">{t('upload.successDesc')}</p>
+          <h2 className="mt-4 text-xl font-bold">{published.status === 'processing' ? t('upload.processingTitle') : t('upload.successTitle')}</h2>
+          <p className="mt-2 text-sm text-zinc-400">{published.status === 'processing' ? t('upload.processingDesc') : t('upload.successDesc')}</p>
           {published.poster_url && (
             <img
               src={published.poster_url}
@@ -201,8 +263,8 @@ export default function UploadPage() {
             />
           )}
           <div className="mt-6 flex flex-wrap justify-center gap-2">
-            <Link to={`/v/${published.id}`} className="btn btn-primary">
-              {t('upload.viewVideo')}
+            <Link to={published.status === 'processing' ? '/studio' : '/v/' + published.id} className="btn btn-primary">
+              {published.status === 'processing' ? t('studio.title') : t('upload.viewVideo')}
             </Link>
             <button type="button" className="btn btn-ghost" onClick={reset}>
               {t('upload.uploadAnother')}
