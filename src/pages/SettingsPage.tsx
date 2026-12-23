@@ -20,7 +20,7 @@ type Form = {
 };
 
 export default function SettingsPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { profile, signOut, refresh } = useAuth();
   const { push } = useToast();
   const fileRef = useRef<HTMLInputElement | null>(null);
