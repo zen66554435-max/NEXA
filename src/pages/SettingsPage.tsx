@@ -1,4 +1,5 @@
 import { startTransition, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Loader2, LogOut, ShieldBan, Camera } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
 import { useAuth } from '../contexts/AuthContext';
@@ -247,6 +248,10 @@ export default function SettingsPage() {
             )}
           </div>
         </div>
+      </div>
+      <div className="mt-6 flex justify-center gap-5 text-xs text-zinc-500">
+        <Link to="/terms" className="hover:text-white">{lang === 'ar' ? 'شروط الاستخدام' : 'Terms of Service'}</Link>
+        <Link to="/privacy" className="hover:text-white">{lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy'}</Link>
       </div>
     </div>
   );
