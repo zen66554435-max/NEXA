@@ -1,22 +1,23 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import AppShell from './components/AppShell';
 import ProtectedRoute from './components/ProtectedRoute';
-import Landing from './pages/Landing';
-import Login from './pages/Login';
-import Welcome from './pages/Welcome';
-import FeedPage from './pages/FeedPage';
-import UploadPage from './pages/UploadPage';
-import StudioPage from './pages/StudioPage';
-import ProfilePage from './pages/ProfilePage';
-import SettingsPage from './pages/SettingsPage';
-import NotificationsPage from './pages/NotificationsPage';
-import MessagesPage from './pages/MessagesPage';
-import LivePage from './pages/LivePage';
-import SearchPage from './pages/SearchPage';
-import ModerationPage from './pages/ModerationPage';
-import VideoDetailPage from './pages/VideoDetailPage';
-import NotFoundPage from './pages/NotFoundPage';
+
+const Landing = lazy(() => import('./pages/Landing'));
+const Login = lazy(() => import('./pages/Login'));
+const Welcome = lazy(() => import('./pages/Welcome'));
+const FeedPage = lazy(() => import('./pages/FeedPage'));
+const UploadPage = lazy(() => import('./pages/UploadPage'));
+const StudioPage = lazy(() => import('./pages/StudioPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
+const MessagesPage = lazy(() => import('./pages/MessagesPage'));
+const LivePage = lazy(() => import('./pages/LivePage'));
+const SearchPage = lazy(() => import('./pages/SearchPage'));
+const ModerationPage = lazy(() => import('./pages/ModerationPage'));
+const VideoDetailPage = lazy(() => import('./pages/VideoDetailPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -30,6 +31,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <Suspense fallback={<div className="flex min-h-[50vh] items-center justify-center bg-[#07060a] text-sm text-zinc-400" role="status">Loading NEXA…</div>}>
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
@@ -116,6 +118,7 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
