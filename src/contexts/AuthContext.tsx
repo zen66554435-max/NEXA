@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- provider/context modules intentionally export their paired hooks. */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import supabase from '../lib/supabase';
 import { api } from '../lib/api';
