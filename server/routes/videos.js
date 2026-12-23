@@ -76,6 +76,9 @@ export default http(async (req, res, ctx) => {
       throw httpError(422, 'caption_rejected', 'Your caption was rejected by the safety filter.');
     }
     const visibility = VISIBILITIES.includes(body.visibility) ? body.visibility : 'public';
+    if (visibility !== 'public') {
+      throw httpError(503, 'restricted_upload_requires_signed_playback', 'Followers-only and private videos require signed Mux playback. Configure Mux or choose Public visibility.');
+    }
     const lang = body.lang === 'en' ? 'en' : 'ar';
 
     const object = await storedObject(ctx.service, storagePath);
