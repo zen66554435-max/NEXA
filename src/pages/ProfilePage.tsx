@@ -44,7 +44,7 @@ export default function ProfilePage() {
   const [loadedUsername, setLoadedUsername] = useState<string | null>(null);
   const [profileLoadError, setProfileLoadError] = useState<{ username: string; message: string } | null>(null);
   const loading = loadedUsername !== username;
-  const error = profileLoadError?.username === username ? profileLoadError.message : null;
+  const error = profileLoadError && profileLoadError.username === username ? profileLoadError.message : null;
   const [loadedVideosKey, setLoadedVideosKey] = useState('');
   const videosKey = data ? data.profile.id + ':' + tab : '';
   const videosLoading = !!videosKey && loadedVideosKey !== videosKey;
@@ -85,7 +85,7 @@ export default function ProfilePage() {
       .catch(() => { if (active) setVideos([]); })
       .finally(() => { if (active) setLoadedVideosKey(videosKey); });
     return () => { active = false; };
-  }, [data?.profile.id, tab, videosKey]);
+  }, [data, tab, videosKey]);
 
   const toggleFollow = async () => {
     if (!data) return;
