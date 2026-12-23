@@ -27,8 +27,8 @@ export default function ReportModal({ targetType, targetId, onClose }: Props) {
       await api('/reports', { method: 'POST', body: { targetType, targetId, reason, details } });
       push(t('report.sent'), 'success');
       onClose();
-    } catch (err: any) {
-      push(err?.message || t('common.error'), 'error');
+    } catch (err: unknown) {
+      push(err instanceof Error ? err.message : t('common.error'), 'error');
     } finally {
       setBusy(false);
     }
@@ -56,7 +56,7 @@ export default function ReportModal({ targetType, targetId, onClose }: Props) {
           <option value="">{t('report.reasonPlaceholder')}</option>
           {REASONS.map((r) => (
             <option key={r} value={r}>
-              {t(`report.reason${r.charAt(0).toUpperCase()}${r.slice(1)}` as any)}
+              {t(`report.reason${r.charAt(0).toUpperCase()}${r.slice(1)}` as Parameters<typeof t>[0])}
             </option>
           ))}
         </select>
