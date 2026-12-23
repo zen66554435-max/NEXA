@@ -150,7 +150,7 @@ export default function MessagesPage() {
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold">{ar ? 'الرسائل' : 'Messages'}</h1>
-          <p className="mt-1 text-xs text-zinc-500">{ar ? 'محادثاتك الخاصة على NEXA' : 'Your private conversations on NEXA'}</p>
+          <p className="mt-1 text-xs text-zinc-500">{ar ? 'محادثاتك على NEXA' : 'Your conversations on NEXA'}</p>
         </div>
         <div className="flex items-center gap-2">
           <Link to="/notifications" className="btn btn-ghost text-xs">{ar ? 'الإشعارات' : 'Notifications'}</Link>
@@ -169,6 +169,9 @@ export default function MessagesPage() {
 
       {error && <p role="alert" className="mb-3 rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">{error}</p>}
 
+      <p role="note" className="mb-3 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-3 py-2 text-xs leading-relaxed text-amber-100/80">
+        {ar ? 'تنبيه خصوصية: الرسائل الحالية غير مشفّرة من طرف إلى طرف. تجنّب إرسال كلمات المرور أو المعلومات شديدة الحساسية.' : 'Privacy note: messages are not end-to-end encrypted yet. Do not send passwords or highly sensitive information.'}
+      </p>
       <div className="grid min-h-0 flex-1 overflow-hidden rounded-2xl border border-white/10 bg-[#0b0a10] lg:grid-cols-[300px_minmax(0,1fr)]">
         <aside className={`min-h-0 border-b border-white/10 lg:border-b-0 lg:border-e ${activeId ? 'hidden lg:block' : 'block'}`}>
           <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3 text-sm font-semibold">
