@@ -268,7 +268,7 @@ export async function requireVideoAccess(serviceClient, videoId, user) {
 
   if (user?.id && video.owner_id === user.id) return video;
 
-  const blocked = await blockedIdsFor(user?.id);
+  const blocked = await blockedIdsFor(user?.id, serviceClient);
   if (blocked.has(video.owner_id)) {
     throw httpError(404, 'video_not_found', 'Video not found.');
   }
@@ -292,11 +292,11 @@ export async function requireVideoAccess(serviceClient, videoId, user) {
   return video;
 }
 
-export async function blockedIdsFor(userId) {
+export async function blockedIdsFor(userId, serviceClient = service) {
   if (!userId) return new Set();
   const [a, b] = await Promise.all([
-    service.from('blocks').select('blocked_id').eq('blocker_id', userId),
-    service.from('blocks').select('blocker_id').eq('blocked_id', userId),
+    serviceClient.from('blocks').select('blocked_id').eq('blocker_id', userId),
+    serviceClient.from('blocks').select('blocker_id').eq('blocked_id', userId),
   ]);
   const set = new Set();
   (a.data || []).forEach((r) => set.add(r.blocked_id));
