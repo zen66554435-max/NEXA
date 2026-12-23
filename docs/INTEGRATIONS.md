@@ -83,7 +83,7 @@ NEXA mints short-lived participant tokens server-side. Viewer tokens are subscri
 ## Supabase security follow-up
 
 - Existing public tables have RLS enabled; RLS being enabled does not by itself prove every policy is correct.
-- A migration restricts direct authenticated updates to `videos.caption/hashtags/visibility/lang` and `comments.body`.
+- Direct browser `INSERT/UPDATE/DELETE` privileges are revoked across the public data tables. Mutations now pass through the validated server API; profile insert/update grants are limited to non-privileged identity fields.
 - The existing `media` bucket is public. Do not change it to private until profile images, posters, and all existing media delivery paths have been migrated to a tested signed-URL strategy.
 - The Supabase Security Advisor still reports leaked-password protection disabled. Enable it in Supabase Auth → Security and Protection.
 
