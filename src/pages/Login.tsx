@@ -52,7 +52,12 @@ export default function Login() {
         const { data, error } = await supabase.auth.signUp({
           email: normalizedEmail,
           password,
-          options: { data: { display_name: displayName.trim() || normalizedEmail.split('@')[0] } },
+          options: {
+            data: { display_name: displayName.trim() || normalizedEmail.split('@')[0] },
+            // Always return email confirmations to this deployed web app,
+            // instead of relying on a possibly incorrect Supabase Site URL.
+            emailRedirectTo: new URL('/login', window.location.origin).toString(),
+          },
         });
         if (error) throw error;
 
