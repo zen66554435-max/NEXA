@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img" aria-labelledby="title desc">
+<title id="title">NEXA — Prism</title><desc id="desc">An angular prism monogram with NEXA wordmark.</desc>
+<defs><linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#FF8A3D"/><stop offset=".48" stop-color="#8B3FE8"/><stop offset="1" stop-color="#F0257C"/></linearGradient></defs>
+<g transform="translate(32 27)"><path d="M88 0 164 44v88l-76 44-76-44V44Z" fill="none" stroke="url(#g)" stroke-width="9" stroke-linejoin="round"/><path d="M49 132V44l78 88V44" fill="none" stroke="#F7F4FA" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="m88 0 76 44-76 44-76-44Z" fill="url(#g)" opacity=".22"/></g>
+<text x="230" y="143" fill="#F7F4FA" font-family="Sora,Arial,sans-serif" font-size="88" font-weight="800" letter-spacing="8">NEXA</text>
+</svg>
