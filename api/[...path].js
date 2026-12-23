@@ -17,6 +17,7 @@ import share from '../server/routes/share.js';
 import upload from '../server/routes/upload.js';
 import videos from '../server/routes/videos.js';
 import view from '../server/routes/view.js';
+import watch from '../server/routes/watch.js';
 
 const routes = {
   'auth': auth,
@@ -38,6 +39,7 @@ const routes = {
   'upload': upload,
   'videos': videos,
   'view': view,
+  'watch': watch,
 };
 
 export default async function handler(req, res) {
