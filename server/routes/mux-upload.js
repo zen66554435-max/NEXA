@@ -3,7 +3,6 @@ import {
   http,
   need,
   httpError,
-  BUCKET,
   cleanText,
   containsBanned,
   parseHashtags,
@@ -83,7 +82,7 @@ export default http(async (req, res, ctx) => {
   const row = {
     owner_id: ctx.user.id,
     caption,
-    hashtags: Array.isArray(body.hashtags) ? body.hashtags.slice(0, 20).map((tag) => String(tag).replace(/^#/, '').slice(0, 40)) : parseHashtags(caption),
+    hashtags: parseHashtags(caption),
     lang,
     visibility,
     status: 'processing',
