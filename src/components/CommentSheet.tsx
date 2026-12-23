@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { X, Heart, CornerDownRight, Send, Trash2, Loader2, Flag } from 'lucide-react';
+import { X, Heart, Send, Trash2, Loader2, Flag } from 'lucide-react';
 import type { CommentT, FeedVideo } from '../lib/types';
 import { api } from '../lib/api';
 import { useI18n } from '../lib/i18n';
@@ -34,7 +34,6 @@ export default function CommentSheet({ video, onClose, onCountChange }: Props) {
   const listRef = useRef<HTMLDivElement | null>(null);
 
   const fetchComments = useCallback(async () => {
-    setLoading(true);
     try {
       const data = await api<{ items: CommentT[] }>(`/comments?videoId=${video.id}&limit=30`);
       setComments(data.items);
@@ -76,8 +75,8 @@ export default function CommentSheet({ video, onClose, onCountChange }: Props) {
       onCountChange(1);
       setText('');
       setReplyTo(null);
-    } catch (err: any) {
-      push(err?.message || t('common.error'), 'error');
+    } catch (err: unknown) {
+      push(err instanceof Error ? err.message : t('common.error'), 'error');
     } finally {
       setBusy(false);
     }
@@ -127,8 +126,8 @@ export default function CommentSheet({ video, onClose, onCountChange }: Props) {
       setComments((prev) => prev.filter((c) => c.id !== comment.id));
       onCountChange(-1);
       push(t('feed.commentDeleted'), 'success');
-    } catch (err: any) {
-      push(err?.message || t('common.error'), 'error');
+    } catch (err: unknown) {
+      push(err instanceof Error ? err.message : t('common.error'), 'error');
     }
   };
 
