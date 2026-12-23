@@ -96,3 +96,12 @@ NEXA mints short-lived participant tokens server-side. Viewer tokens are subscri
 5. Verify the Production deployment and core user journeys after release.
 
 Do not promote this branch directly to Production until the complete test gate passes.
+
+
+## Age eligibility and legal pages
+
+- The default minimum age is 13. Set `NEXA_MINIMUM_AGE` to the applicable threshold for the countries where the service is offered; the server never accepts a value below 13.
+- The age check is a self-declaration gate. The submitted date of birth is validated server-side and is not stored; only `profiles.age_verified_at` is retained. This is not identity or government-ID verification.
+- The API middleware blocks authenticated access until the age check is completed, except for authentication, profile creation, and the age-check endpoint.
+- Configure `VITE_NEXA_CONTACT_EMAIL` with the operator's real privacy/support contact address before publishing the Terms and Privacy pages.
+- The legal pages are a product baseline and must be reviewed for the operator's jurisdiction and actual business practices before public launch.
