@@ -5,6 +5,7 @@ import comments from '../server/routes/comments.js';
 import feed from '../server/routes/feed.js';
 import follow from '../server/routes/follow.js';
 import like from '../server/routes/like.js';
+import messages from '../server/routes/messages.js';
 import moderation from '../server/routes/moderation.js';
 import notifications from '../server/routes/notifications.js';
 import profiles from '../server/routes/profiles.js';
@@ -27,6 +28,7 @@ const routes = {
   'feed': feed,
   'follow': follow,
   'like': like,
+  'messages': messages,
   'moderation': moderation,
   'notifications': notifications,
   'profiles': profiles,
