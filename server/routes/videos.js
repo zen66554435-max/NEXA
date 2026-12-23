@@ -12,6 +12,7 @@ import {
   mediaPublicUrl,
   removeVideo,
   requireVideoAccess,
+  blockedIdsFor,
 } from '../server/nexa.js';
 
 const VISIBILITIES = ['public', 'followers', 'private'];
@@ -168,7 +169,22 @@ export default http(async (req, res, ctx) => {
         .eq('status', 'ready')
         .order('created_at', { ascending: false })
         .range(off, off + lim - 1);
-      if (ctx.user?.id !== owner) query = query.eq('visibility', 'public');
+      if (ctx.user?.id !== owner) {
+        const blocked = await blockedIdsFor(ctx.user?.id, ctx.service);
+        if (blocked.has(String(owner))) return res.status(200).json({ items: [], nextOffset: 0, hasMore: false });
+        let canSeeFollowersOnly = false;
+        if (ctx.user?.id) {
+          const { data: follow, error: followError } = await ctx.service
+            .from('follows')
+            .select('id')
+            .eq('follower_id', ctx.user.id)
+            .eq('followee_id', owner)
+            .maybeSingle();
+          if (followError) throw followError;
+          canSeeFollowersOnly = Boolean(follow);
+        }
+        query = query.in('visibility', canSeeFollowersOnly ? ['public', 'followers'] : ['public']);
+      }
       const { data, error } = await query;
       if (error) throw error;
       const items = await hydrateVideos(data || [], ctx.user?.id);
