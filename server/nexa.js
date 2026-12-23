@@ -398,16 +398,9 @@ export async function unbanUser(userId) {
  * denormalised counters are maintained with the service client.
  */
 export async function toggleReaction(ctx, table, videoId, field) {
-  const { data: video } = await service
-    .from('videos')
-    .select('id, owner_id, status')
-    .eq('id', videoId)
-    .maybeSingle();
-  if (!video || video.status !== 'ready') {
-    throw httpError(404, 'video_not_found', 'Video not found.');
-  }
+  const video = await requireVideoAccess(service, videoId, ctx.user);
 
-  const { data: existing } = await ctx.supa
+  const { data: existing } = await service
     .from(table)
     .select('id')
     .eq('user_id', ctx.user.id)
@@ -415,7 +408,7 @@ export async function toggleReaction(ctx, table, videoId, field) {
     .maybeSingle();
 
   if (existing) {
-    const { error } = await ctx.supa.from(table).delete().eq('id', existing.id);
+    const { error } = await service.from(table).delete().eq('id', existing.id).eq('user_id', ctx.user.id);
     if (error) throw error;
     await bump('videos', videoId, field, -1);
     if (field === 'likes_count' && video.owner_id !== ctx.user.id) {
@@ -424,7 +417,7 @@ export async function toggleReaction(ctx, table, videoId, field) {
     return { active: false, count: await readVideoCount(videoId, field) };
   }
 
-  const { error } = await ctx.supa.from(table).insert({ user_id: ctx.user.id, video_id: videoId });
+  const { error } = await service.from(table).insert({ user_id: ctx.user.id, video_id: videoId });
   if (error) throw error;
   await bump('videos', videoId, field, 1);
   if (field === 'likes_count' && video.owner_id !== ctx.user.id) {
